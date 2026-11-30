@@ -111,8 +111,8 @@
         "failed_published": false,
         "old_readable": true,
         "recovered": true,
-        "old_version": "report-0b5bf2004575",
-        "new_version": "report-c701d0be8a67"
+        "old_version": "report-6bcad5f3b0f8",
+        "new_version": "report-058361988aac"
       },
       "independent_check": true
     },

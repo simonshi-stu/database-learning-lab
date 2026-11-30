@@ -323,7 +323,7 @@ print("LAKE_RESULT=" + json.dumps({"written": len(rows)}))
       "SELECT event_id, order_id, kind, amount_cents\nFROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY arrived_at) AS rn\n  FROM raw_events\n) WHERE rn >= 1;",
       "SELECT event_id, order_id, kind, amount_cents\nFROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY arrived_at) AS rn\n  FROM raw_events\n) WHERE rn = 1;",
       "第一关只改一处：rn >= 1 改成 rn = 1。不要把 PARTITION BY 改成 order_id。",
-      "校验、重复、冲突分类互斥；输入行数 = 接受唯一行 + 重复行 + 拒收/冲突行。相同 event_id 不同内容必须隔离。",
+      "校验、重复、冲突分类互斥；输入行数 = 接受唯一行 + 重复行 + 拒收/冲突行。相同 event_id 不同内容必须隔离；仅 arrived_at 变化或 event_time 等价时区写法变化仍算重复，金额变化必须冲突。坏 JSON 与非对象 JSON 记录原因后只拒绝当前行。",
       dict(q="先猜：不去重时总额是多少？", options=["5000", "9900", "14900"], answer=2), prerequisites=["l2", "DL03"]),
     L("DL06", "DL06 迟到数据与分区回填", "业务日按 Asia/Shanghai，不按到达日",
       "业务问题：UTC 时间 2026-01-07 16:30 对应上海 1 月 8 日。写 SQL 从 event_time 派生业务日，并观察迟到只影响目标分区。",

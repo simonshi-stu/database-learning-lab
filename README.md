@@ -8,11 +8,22 @@
 
 ## 数据湖进阶项目：从原始事件到可回退日报
 
-**原始事件 → 校验去重 → Parquet 分区 → 日报对账 → 发布回退**（发布前包含暂存与质量门禁）
+**原始事件 → 校验/隔离 → 去重 → Parquet 分区 → SQL 汇总 → 独立对账**（汇总后暂存、过质量门禁再发布；失败保留旧版）
 
-![数据湖架构示意图](docs/data-lake/architecture.svg)
+![数据湖处理流程](docs/data-lake/flow.svg)
 
-*上图是教学示意，不代表性能实测。销售与酒店使用合成数据；网页结果区展示的原始行、SHA-256、分区文件、执行计划和输出值来自本次真实运行。*
+在本仓库根目录从零安装并启动（Python 3.10+）：
+
+```bat
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install fastapi "uvicorn[standard]"
+.venv\Scripts\python.exe -m pip install -r lake_project/requirements.txt
+start-course.cmd
+```
+
+复制课程地址：<http://127.0.0.1:8022/course>。先按 DL01→DL12 顺序学习，DL04 未配置 PostgreSQL 时明确跳过，可继续其余十一关；DL11 使用同一目录五阶段累计，DL12 实跑故障恢复。完整安装选项与复跑命令见下方「安装」「测试」。
+
+*流程图用于说明真实 L0 教学流程，不代表线上部署或性能实测。销售与酒店使用合成数据；网页结果区展示的原始行、SHA-256、分区文件、执行计划和输出值来自真实运行。*
 
 DL11 在同一关内从空目录分五阶段完成，每阶段都有起始代码、短注释、参考预设和独立验收；草稿、提交历史和四文件编辑器继续复用现有画板。
 
@@ -20,8 +31,8 @@ DL11 在同一关内从空目录分五阶段完成，每阶段都有起始代码
 | --- | --- | --- |
 | 1 · 采集 | `service.py` 读取 `input.jsonl`，写不可变原始批次 | 1 个已确认 manifest、6 行原始输入 |
 | 2 · 校验去重 | `service.py` 调用重建，按 `event_id` 去重 | 接受 5、重复 1、拒收 0；分区落盘 |
-| 3 · 分区读回 | 补发布逻辑，`transform.sql` 只查 1 月 8 日 | 净额 -4,900；真实计划 `Scanning Files: 1/2` |
-| 4 · 日报对账 | 销售日报 SQL 与酒店间夜 SQL | 9,900 / -4,900，合计 5,000；间夜 1/2/1 |
+| 3 · 分区读回 | `service.py` 补发布，`transform.sql` 只查 1 月 8 日 | 净额 -4,900；真实计划 `Scanning Files: 1/2` |
+| 4 · 日报对账 | 改 `transform.sql` 销售日报，在 `report.sql` 写酒店间夜 | 9,900 / -4,900，合计 5,000；间夜 1/2/1 |
 | 5 · 独立测试 | `tests.py` 用独立常量核对发布报表 | 四文件真实落盘，三条断言全部通过 |
 
 启动与复跑：
@@ -77,7 +88,7 @@ start-course.cmd
    ```
 3. 数据湖进阶项目（DL01–DL12）需要 DuckDB 与 Asia/Shanghai 时区数据：
    ```bat
-   .venv\Scripts\python.exe -m pip install -r requirements.txt
+   .venv\Scripts\python.exe -m pip install -r lake_project/requirements.txt
    ```
    不需要 Docker、GPU、对象存储或付费服务。真实 PostgreSQL outbox 仍为可选。
 4. 可选 · 真实 PostgreSQL 实验（路线 A）：
@@ -136,8 +147,8 @@ start.cmd          :: 原实验室 http://127.0.0.1:8021/
 - C++：教学引擎本地真编译真运行；学生草稿本地编译对照（参考 vs 错误）留证据于 `runs/cpp/`（本地产物）。
 - 教学 Agent：未配置真实模型时回退「内置参考解」并标明来源；**回退不计作真实模型实测**。
 - 无 PostgreSQL / 无 C++ 编译器时对应关卡标「示意 / 未实测」，不计入通过数。
-- 数据湖 L0：Python 3.10.4 + DuckDB 1.5.6 本机实测；净额 5,000 分、错解 14,900 分、单日扫描 1/2 文件。
-- 数据湖真实 PostgreSQL outbox 未配置 `LAKE_PG_DSN` 时明确「跳过」；Kafka/Debezium、Spark、S3/Iceberg 为「未实测」，不阻塞 L0 主线。
+- 数据湖 L0：干净目录 + 新虚拟环境实测（Python 3.10.4 + DuckDB 1.5.6）；净额 5,000 分、错解 14,900 分、单日扫描 1/2 文件。晚到重投、等价时区、金额冲突、坏 JSON 与非对象 JSON 均有独立边界断言，原始输入保留。
+- 数据湖真实 PostgreSQL outbox 未配置 `LAKE_PG_DSN` 时明确「跳过」；Kafka/Debezium、Spark、S3/Iceberg 为「未实测」，不阻塞 L0 主线。59 组网页同款验收是「39 参考通过 + 16 起始预期失败 + 4 DL04 跳过」，不是 59 个全实跑通过。
 
 ## 来源与许可
 

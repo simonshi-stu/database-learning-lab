@@ -58,4 +58,4 @@ DL12 reference publish_fail True
 DL12 reference backfill True
 DL12 starter crash False
 
-59 组，失败 0 组；报告：runs/lake-course-verify.json
+59 组，失败 0 组；报告：<clean-dir>\runs\lake-course-verify.json

@@ -12,4 +12,4 @@ OK   酒店起始代码 | passed=False (期望 False) | 成功对照：响应 BO
 OK   酒店参考SQL | passed=True (期望 True) |
 OK   酒店错误SQL | passed=False (期望 False) | 辅助探针：409 AUXILIARY_UNAVAILABLE 且零占用
 
-13/13 个用例符合预期；报告：runs/verify-report.json
+13/13 个用例符合预期；报告：<clean-dir>\runs\verify-report.json

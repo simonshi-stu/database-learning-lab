@@ -12,7 +12,10 @@ import sys
 from pathlib import Path
 
 import duckdb
-import psycopg
+try:
+    import psycopg
+except ImportError:
+    psycopg = None
 
 from . import pglab
 from .course_engines import case, step, ENGINES

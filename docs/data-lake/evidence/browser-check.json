@@ -1,23 +1,160 @@
 {
-  "wrong_has_expected_failure": true,
-  "pass_has_1_of_2": true,
-  "replay_has_real_steps": true,
-  "draft_restored_after_refresh": true,
-  "answer_requires_active_open": true,
-  "prerequisite_links": true,
-  "dl11_stage_count": 5,
-  "dl11_stage_evidence": true,
-  "dl12_publish_fail_recovery": true,
-  "mobile": {
-    "width": 390,
-    "scrollWidth": 390,
-    "title": "进阶项目 · DL11 从空项目写采集与计算代码",
-    "files": [
-      "service.py",
-      "transform.sql",
-      "report.sql",
-      "tests.py"
-    ]
+  "browser": "Chrome + Playwright (headless)",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 1000
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "dl11": [
+    {
+      "step": "starter",
+      "result": {
+        "status": "未通过 · 0/1",
+        "passed": "bad",
+        "text": "本次运行 · 37c9963a7b12\n本页请求 POST /api/course/run → HTTP 200（课程服务）。回放里的「业务响应」是业务侧模拟记录，与本次请求状态不是同一层。\n你还没猜：回题面点一个选项，再对照下面的实际结果。\n× DL11 阶段 1/5\n输入：DL11 阶段 1/5 · service.py + transform.sql + report.sql + tests.py（草稿） · 场景 normal\n当前阶段证据不完整；按阶段目标补齐代码后重跑。\n预期值\n{\n  \"四个文件真实写入\": true,\n  \"采集代码执行\": true,\n  \"原始批次已确认\": false,\n  \"原始输入 6 行\": false\n}\n实际值\n{\n  \"四个文件真实写入\": true,\n  \"采集代码执行\": true,\n  \"原始批次已确认\": false,\n  \"原始输入 6 行\": false\n}\n本次真实路径 · 不是示意图\n原始事件\n→\n校验/隔离/去重\n→\nParquet 分区\n→\n独立连接日报/对账\n数据字典与本关约定\n真实输入、原始行与校验和\n原始输入 6 行\n互斥分类：{}\n实际分区与文件\n（本次没有 Parquet 输出）\n质量检查 / 独立断言\n✓ 四个文件真实写入\n✓ 采集代码执行\n× 原始批次已确认\n× 原始输入 6 行\n本次代码输出\n查询结果 / 子进程 stdout 与 stderr\n提交历史（本浏览器 IndexedDB）"
+      }
+    },
+    {
+      "step": "stage-1-reference",
+      "result": {
+        "status": "通过 · 1/1",
+        "passed": "ok",
+        "text": "本次运行 · 8fcd5edad501\n本页请求 POST /api/course/run → HTTP 200（课程服务）。回放里的「业务响应」是业务侧模拟记录，与本次请求状态不是同一层。\n你还没猜：回题面点一个选项，再对照下面的实际结果。\n✓ DL11 阶段 1/5\n输入：DL11 阶段 1/5 · service.py + transform.sql + report.sql + tests.py（草稿） · 场景 normal\n预期值\n{\n  \"四个文件真实写入\": true,\n  \"采集代码执行\": true,\n  \"原始批次已确认\": true,\n  \"原始输入 6 行\": true\n}\n实际值\n{\n  \"四个文件真实写入\": true,\n  \"采集代码执行\": true,\n  \"原始批次已确认\": true,\n  \"原始输入 6 行\": true\n}\n本次真实路径 · 不是示意图\n原始事件\n→\n校验/隔离/去重\n→\nParquet 分区\n→\n独立连接日报/对账\n数据字典与本关约定\n真实输入、原始行与校验和\nraw/batches/batch-34a5c581e6ea4a4d.jsonl sha256=34a5c581e6ea4a4deff3d403847ddd59f3cebeb0045b6f55b00b64821aa1c487\n原始输入 6 行\n互斥分类：{\"accepted\":5,\"duplicate\":1,\"rejected\":0,\"total\":6,\"conflicts\":0,\"conserved\":true}\n拒收/冲突与重复证据\n实际分区与文件\n（本次没有 Parquet 输出）\n质量检查 / 独立断言\n✓ 四个文件真实写入\n✓ 采集代码执行\n✓ 原始批次已确认\n✓ 原始输入 6 行\n本次代码输出\n查询结果 / 子进程 stdout 与 stderr\n提交历史（本浏览器 IndexedDB）"
+      },
+      "draft_checks": {
+        "DL11:service": {
+          "publish": false,
+          "rebuild": false,
+          "size": 342
+        }
+      }
+    },
+    {
+      "step": "stage-2-reference",
+      "result": {
+        "status": "通过 · 1/1",
+        "passed": "ok",
+        "text": "本次运行 · c5e24f0ac97c\n本页请求 POST /api/course/run → HTTP 200（课程服务）。回放里的「业务响应」是业务侧模拟记录，与本次请求状态不是同一层。\n你还没猜：回题面点一个选项，再对照下面的实际结果。\n✓ DL11 阶段 2/5\n输入：DL11 阶段 2/5 · service.py + transform.sql + report.sql + tests.py（草稿） · 场景 normal\n预期值\n{\n  \"四个文件真实写入\": true,\n  \"采集代码执行\": true,\n  \"互斥分类 5/1/0\": true,\n  \"行数守恒\": true,\n  \"销售与酒店分区落盘\": true\n}\n实际值\n{\n  \"四个文件真实写入\": true,\n  \"采集代码执行\": true,\n  \"互斥分类 5/1/0\": true,\n  \"行数守恒\": true,\n  \"销售与酒店分区落盘\": true\n}\n本次真实路径 · 不是示意图\n原始事件\n→\n校验/隔离/去重\n→\nParquet 分区\n→\n独立连接日报/对账\n数据字典与本关约定\n真实输入、原始行与校验和\nraw/batches/batch-34a5c581e6ea4a4d.jsonl sha256=34a5c581e6ea4a4deff3d403847ddd59f3cebeb0045b6f55b00b64821aa1c487\n原始输入 6 行\n互斥分类：{\"accepted\":5,\"duplicate\":1,\"rejected\":0,\"total\":6,\"conflicts\":0,\"conserved\":true}\n拒收/冲突与重复证据\n实际分区与文件\nsilver/hotel/stay_date=2026-01-07/data-69af408d76d75196.parquet\nsilver/hotel/stay_date=2026-01-08/data-a29d0905f771c0fc.parquet\nsilver/hotel/stay_date=2026-01-09/data-c4238e378bfd6642.parquet\nsilver/sales/business_date=2026-01-07/data-954d38af607792f6.parquet\nsilver/sales/business_date=2026-01-08/data-803f5ff40fb78944.parquet\n质量检查 / 独立断言\n✓ 四个文件真实写入\n✓ 采集代码执行\n✓ 互斥分类 5/1/0\n✓ 行数守恒\n✓ 销售与酒店分区落盘\n本次代码输出\n查询结果 / 子进程 stdout 与 stderr\n提交历史（本浏览器 IndexedDB）"
+      },
+      "draft_checks": {
+        "DL11:service": {
+          "publish": false,
+          "rebuild": true,
+          "size": 416
+        }
+      }
+    },
+    {
+      "step": "stage-3-reference",
+      "result": {
+        "status": "通过 · 1/1",
+        "passed": "ok",
+        "text": "本次运行 · 2c13909b6aa9\n本页请求 POST /api/course/run → HTTP 200（课程服务）。回放里的「业务响应」是业务侧模拟记录，与本次请求状态不是同一层。\n你还没猜：回题面点一个选项，再对照下面的实际结果。\n✓ DL11 阶段 3/5\n输入：DL11 阶段 3/5 · service.py + transform.sql + report.sql + tests.py（草稿） · 场景 normal\n预期值\n{\n  \"四个文件真实写入\": true,\n  \"采集发布代码执行\": true,\n  \"单日净额 -4900\": true,\n  \"分区裁剪 1/2\": true\n}\n实际值\n{\n  \"四个文件真实写入\": true,\n  \"采集发布代码执行\": true,\n  \"单日净额 -4900\": true,\n  \"分区裁剪 1/2\": true\n}\n本次真实路径 · 不是示意图\n原始事件\n→\n校验/隔离/去重\n→\nParquet 分区\n→\n独立连接日报/对账\n数据字典与本关约定\n真实输入、原始行与校验和\nraw/batches/batch-34a5c581e6ea4a4d.jsonl sha256=34a5c581e6ea4a4deff3d403847ddd59f3cebeb0045b6f55b00b64821aa1c487\n原始输入 6 行\n互斥分类：{\"accepted\":5,\"duplicate\":1,\"rejected\":0,\"total\":6,\"conflicts\":0,\"conserved\":true}\n拒收/冲突与重复证据\nParquet 扫描证据 · EXPLAIN (ANALYZE, FORMAT JSON)\nScanning Files: 1/2 · Total Files Read: 1\nFile Filters: (business_date = '2026-01-08'::DATE)\n<clean-dir>\\runs\\course\\2c13909b6aa9\\lake\\silver\\sales\\business_date=2026-01-08\\data-a6a19acddaaa6c0b.parquet\n完整执行计划\n实际分区与文件\nsilver/hotel/stay_date=2026-01-07/data-8394a14d39458838.parquet\nsilver/hotel/stay_date=2026-01-08/data-4624dd03c2411f04.parquet\nsilver/hotel/stay_date=2026-01-09/data-101873d4f9a7974e.parquet\nsilv"
+      },
+      "draft_checks": {
+        "DL11:service": {
+          "publish": true,
+          "rebuild": true,
+          "size": 544
+        },
+        "DL11:transform": {
+          "publish": false,
+          "rebuild": false,
+          "size": 90
+        }
+      }
+    },
+    {
+      "step": "stage-4-reference",
+      "result": {
+        "status": "通过 · 1/1",
+        "passed": "ok",
+        "text": "本次运行 · 48591cf7bf55\n本页请求 POST /api/course/run → HTTP 200（课程服务）。回放里的「业务响应」是业务侧模拟记录，与本次请求状态不是同一层。\n你还没猜：回题面点一个选项，再对照下面的实际结果。\n✓ DL11 阶段 4/5\n输入：DL11 阶段 4/5 · service.py + transform.sql + report.sql + tests.py（草稿） · 场景 normal\n预期值\n{\n  \"四个文件真实写入\": true,\n  \"采集发布代码执行\": true,\n  \"销售日报\": true,\n  \"酒店间夜\": true,\n  \"独立发布报表对账\": true\n}\n实际值\n{\n  \"四个文件真实写入\": true,\n  \"采集发布代码执行\": true,\n  \"销售日报\": true,\n  \"酒店间夜\": true,\n  \"独立发布报表对账\": true\n}\n本次真实路径 · 不是示意图\n原始事件\n→\n校验/隔离/去重\n→\nParquet 分区\n→\n独立连接日报/对账\n数据字典与本关约定\n真实输入、原始行与校验和\nraw/batches/batch-34a5c581e6ea4a4d.jsonl sha256=34a5c581e6ea4a4deff3d403847ddd59f3cebeb0045b6f55b00b64821aa1c487\n原始输入 6 行\n互斥分类：{\"accepted\":5,\"duplicate\":1,\"rejected\":0,\"total\":6,\"conflicts\":0,\"conserved\":true}\n拒收/冲突与重复证据\n实际分区与文件\nsilver/hotel/stay_date=2026-01-07/data-24d8979f82c6ce31.parquet\nsilver/hotel/stay_date=2026-01-08/data-9c49e93ecc0c73ec.parquet\nsilver/hotel/stay_date=2026-01-09/data-75a2c3021f096a23.parquet\nsilver/sales/business_date=2026-01-07/data-83b256c3962637c7.parquet\nsilver/sales/business_date=2026-01-08/data-cbe1f6ecfa247d69.parquet\n质量检查 / 独立断言\n✓ 四个文件真实写入\n✓ 采集发布代码执行\n✓ 销售日报\n✓ 酒店间夜\n✓ 独立发布报表对账\n本次代码输出\n查询结果 / 子进程 stdout 与 stderr\n独立连接读回的发布版本\nversion=report-2aa2a73e60e5\n{\n \"sales_dai"
+      },
+      "draft_checks": {
+        "DL11:service": {
+          "publish": true,
+          "rebuild": true,
+          "size": 544
+        },
+        "DL11:transform": {
+          "publish": false,
+          "rebuild": false,
+          "size": 111
+        },
+        "DL11:report": {
+          "publish": false,
+          "rebuild": false,
+          "size": 107
+        }
+      }
+    },
+    {
+      "step": "stage-5-reference",
+      "result": {
+        "status": "通过 · 1/1",
+        "passed": "ok",
+        "text": "本次运行 · c9e323a60890\n本页请求 POST /api/course/run → HTTP 200（课程服务）。回放里的「业务响应」是业务侧模拟记录，与本次请求状态不是同一层。\n你还没猜：回题面点一个选项，再对照下面的实际结果。\n✓ DL11 阶段 5/5\n输入：DL11 阶段 5/5 · service.py + transform.sql + report.sql + tests.py（草稿） · 场景 normal\n预期值\n{\n  \"四个文件真实写入\": true,\n  \"采集发布代码执行\": true,\n  \"销售计算 SQL\": true,\n  \"酒店报表 SQL\": true,\n  \"独立测试\": true\n}\n实际值\n{\n  \"四个文件真实写入\": true,\n  \"采集发布代码执行\": true,\n  \"销售计算 SQL\": true,\n  \"酒店报表 SQL\": true,\n  \"独立测试\": true\n}\n本次真实路径 · 不是示意图\n原始事件\n→\n校验/隔离/去重\n→\nParquet 分区\n→\n独立连接日报/对账\n数据字典与本关约定\n真实输入、原始行与校验和\nraw/batches/batch-34a5c581e6ea4a4d.jsonl sha256=34a5c581e6ea4a4deff3d403847ddd59f3cebeb0045b6f55b00b64821aa1c487\n原始输入 6 行\n互斥分类：{\"accepted\":5,\"duplicate\":1,\"rejected\":0,\"total\":6,\"conflicts\":0,\"conserved\":true}\n拒收/冲突与重复证据\n实际分区与文件\nsilver/hotel/stay_date=2026-01-07/data-7915048d9bfa98e9.parquet\nsilver/hotel/stay_date=2026-01-08/data-c1bf2f311d8d79e1.parquet\nsilver/hotel/stay_date=2026-01-09/data-d3f100d5a14640dc.parquet\nsilver/sales/business_date=2026-01-07/data-372350ce1e5efc04.parquet\nsilver/sales/business_date=2026-01-08/data-7d6db0139f99a747.parquet\n质量检查 / 独立断言\n✓ 四个文件真实写入\n✓ 采集发布代码执行\n✓ 销售计算 SQL\n✓ 酒店报表 SQL\n✓ 独立测试\n本次代码输出\n查询结果 / 子进程 stdout 与 stderr\n独立连接读回的发布版本\nversion=report-f18bc7c42d86\n{"
+      },
+      "draft_checks": {
+        "DL11:service": {
+          "publish": true,
+          "rebuild": true,
+          "size": 544
+        },
+        "DL11:transform": {
+          "publish": false,
+          "rebuild": false,
+          "size": 111
+        },
+        "DL11:report": {
+          "publish": false,
+          "rebuild": false,
+          "size": 107
+        },
+        "DL11:tests": {
+          "publish": false,
+          "rebuild": false,
+          "size": 392
+        }
+      }
+    }
+  ],
+  "dl12": {
+    "status": "通过 · 1/1",
+    "passed": "ok",
+    "text": "本次运行 · 837b2b8c7a44\n本页请求 POST /api/course/run → HTTP 200（课程服务）。回放里的「业务响应」是业务侧模拟记录，与本次请求状态不是同一层。\n你还没猜：回题面点一个选项，再对照下面的实际结果。\n✓ 故障恢复独立验收\n输入：import json, os from pathlib import Path from lake_project import core from lake_project.fixtures import sales_batch, hotel_batch, conflict_batch, late_batch root = os.environ[\"LAKE_ROOT\"] mode = json.loads(os.environ[\"LAKE_ARGS\"]) evidence = {\"mode\": mode} if mode == \"crash\": first = core.write_raw_batch(root, sales_batch(), crash_after_raw=True) core.write_raw_batch(root, sales_batch()) core.rebuild(root); core.publish(root) ok = core.read_published(root)[\"reconciliation\"][\"sales_total\"] == 5000 evidence.update(first_confirmed=first[\"confirmed\"], raw_files=len(list((Path(root) / \"raw\" / \"batches\").glob(\"*.jsonl\")))) elif mode == \"conflict\": old = core.current_version(root) before = core.read_published(root) core.write_raw_batch(root, conflict_batch()); core.rebuild(root) failed = core.publish(root) after = core.read_published(root) ok = not failed[\"published\"] and core.current_version(root) == old and before == after evidence.update(failed_published=failed[\"published\"], old_readable=before == after) elif mode == \"publish_fail\": old = core.current_version(root) before = core.read_published(root) # 先制造一次发布失败，再用独立连接检查旧报表。 failed = core.publish(root, force_fail=True) after = core.read_published(root) old_readable = core.current_version(root) == old and before == after # 旧版确认可读后，重新执行发布并核对版本已前进。 recovered = core.publish(root) ok = not failed[\"published\"] and old_readable and recovered[\"published\"] and core.current_version(root) != old evidence.update(failed_published=failed[\"published\"], old_readable=old_readable, recovered=recovered[\"published\"], old_version=old, new_version=core.current_version(root)) else: core.write_raw_batch(root, late_batch()) out = core.backfill(root, [\"2026-01-06\"]) ok = out[\"unaffected_files_unchanged\"] evidence.update(unaffected_files_unchanged=out[\"unaffected_files_unchanged\"]) print(\"LAKE_RESULT=\" + json.dumps({\"ok\": ok, \"evidence\": evidence}, default=str)) · 场景 publish_fail\n预期值\n\"发布失败时旧版可读，重新发布后 CURRENT 前进\"\n实际值\n{\n  \"student_ok\": true,\n  \"independent_ok\": true\n}\n本次真实路径 · 不是示意图\n原始事件\n→\n校验/隔离/去重\n→\nParquet 分区\n→\n独立连接日报/对账\n数据字典与本关约定\n真实输入、原始行与校验和\nraw/batches/batch-34a5c581e6ea4a4d.jsonl sha256=34a5c581e6ea4a4deff3d403847ddd59f3cebeb0045b6f55b00b64821aa1c487\n原始输入 6 行\n互斥分类：{\"accepted\":5,\"duplicate\":1,\"rejected\":0,\"total\":6,\"conflicts\":0,\"conserved\":true}\n拒收/冲突与重复证据\n实际分区与文件\nsilver/hotel/stay_date=2026-01-07/data-50be0b802a30dbac.parquet\nsilver/hotel/stay_date=2026-01-08/data-1cbd71dc56fb4911.parquet\nsilver/hotel/stay_date=2026-01-09/data-40434c2f98a959e6.parquet\nsilver/sales/business_date=2026-01-07/data-1f21897f344d978a.parquet\nsilver/sales/business_date=2026-01-08/data-6ab0f8a68e3f6cc0.parquet\n故障注入与恢复证据\n{\n \"mode\": \"publish_fail\",\n \"failed_published\": false,\n \"old_readable\": true,\n \"recovered\": true,\n \"old_version\": \"report-5fd6e6db3198\",\n \"new_version\": \"report-9fb48f786b0a\"\n}\n本次代码输出\n查询结果 / 子进程 stdout 与 stderr\n独立连接读回的发布版本\nversion=report-9fb48f786b0a\n{\n \"sales_daily\": {\n  \"2026-01-07\": 9900,\n  \"2026-01-08\": -4900\n },\n \"sales_total\": 5000,\n \"hotel_nights\": {\n  \"2026-01-07\": 1,\n  \"2026-01-08\": 2,\n  \"2026-01-09\": 1\n },\n \"hotel_total\": 4\n}\n提交历史（本浏览器 IndexedDB）"
   },
-  "console_errors": []
+  "errors": [],
+  "dialogs": [
+    {
+      "type": "confirm",
+      "message": "载入预设会替换本题当前草稿。继续吗？"
+    },
+    {
+      "type": "confirm",
+      "message": "载入预设会替换本题当前草稿。继续吗？"
+    }
+  ],
+  "dl11_initial_files": [
+    "service.py",
+    "transform.sql",
+    "report.sql",
+    "tests.py"
+  ],
+  "dl11_starter_failure": {
+    "status": "未通过 · 0/1",
+    "passed": "bad",
+    "text": "本次运行 · 37c9963a7b12\n本页请求 POST /api/course/run → HTTP 200（课程服务）。回放里的「业务响应」是业务侧模拟记录，与本次请求状态不是同一层。\n你还没猜：回题面点一个选项，再对照下面的实际结果。\n× DL11 阶段 1/5\n输入：DL11 阶段 1/5 · service.py + transform.sql + report.sql + tests.py（草稿） · 场景 normal\n当前阶段证据不完整；按阶段目标补齐代码后重跑。\n预期值\n{\n  \"四个文件真实写入\": true,\n  \"采集代码执行\": true,\n  \"原始批次已确认\": false,\n  \"原始输入 6 行\": false\n}\n实际值\n{\n  \"四个文件真实写入\": true,\n  \"采集代码执行\": true,\n  \"原始批次已确认\": false,\n  \"原始输入 6 行\": false\n}\n本次真实路径 · 不是示意图\n原始事件\n→\n校验/隔离/去重\n→\nParquet 分区\n→\n独立连接日报/对账\n数据字典与本关约定\n真实输入、原始行与校验和\n原始输入 6 行\n互斥分类：{}\n实际分区与文件\n（本次没有 Parquet 输出）\n质量检查 / 独立断言\n✓ 四个文件真实写入\n✓ 采集代码执行\n× 原始批次已确认\n× 原始输入 6 行\n本次代码输出\n查询结果 / 子进程 stdout 与 stderr\n提交历史（本浏览器 IndexedDB）"
+  },
+  "dl11_accumulated": 5,
+  "dl11_overflow_desktop": false,
+  "dl12_overflow_desktop": false,
+  "dl11_overflow_mobile": false,
+  "dl12_overflow_mobile": false
 }

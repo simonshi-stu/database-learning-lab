@@ -20,4 +20,4 @@ OK   wait HTTP=200 正确=True 错误=False 文件复核1表
 OK   busy HTTP=200 正确=True 错误=False 文件复核2表
 OK   exit HTTP=200 正确=True 错误=False 文件复核4表
 
-21/21 用例符合预期；报告 runs/course-verify-report.json
+21/21 用例符合预期；报告 <clean-dir>\runs\course-verify-report.json
