@@ -23,13 +23,18 @@
         <label for="scenario">改一个输入</label><select id="scenario"></select><button id="run" class="primary">运行代码</button>
       </div>
       <p id="watch"></p>
-      <div class="steps"><button id="prev">上一步</button><button id="next">下一步</button><button id="end">看最终结果</button><span id="position"></span></div>
+      <div class="example"><strong>本次调用</strong><code id="sampleCall"></code><button id="copy">复制完整示例</button><span id="copyStatus" role="status"></span></div>
+      <div class="steps"><button id="prev">上一步</button><button id="next">下一步</button><button id="end">看最终结果</button></div>
       <div class="split">
-        <section><h3>完整函数 <small>JavaScript</small></h3><div id="source" tabindex="0" aria-label="完整函数和当前代码行"></div></section>
-        <section><h3>这一步发生了什么</h3><div class="panel" aria-live="polite"><p id="trace"></p><dl id="changes"></dl></div></section>
+        <details id="sourceWrap" open><summary>完整教学函数 <small>JavaScript</small></summary><div id="source" tabindex="0" aria-label="完整函数和当前代码行"></div></details>
+        <section class="current"><h3>这一步发生了什么</h3><div class="panel" aria-live="polite">
+          <p class="where"><span id="position"></span><span id="divider"></span><span id="lineNumber"></span> <small id="frameKind"></small></p>
+          <pre id="snippet" tabindex="0" aria-label="当前执行语句"></pre>
+          <p id="trace"></p><p id="effect"></p><dl id="changes"></dl>
+        </div></section>
       </div>
       <p class="hint" id="words"></p>
-      <details><summary>本次调用 · 可复制到浏览器控制台运行</summary><p>整段复制执行即可得到返回值。页面只是额外记录中间步骤。</p><pre id="copycode"></pre></details>
+      <details><summary>查看纯文本 · 函数和调用</summary><p>复制整段即可在浏览器控制台运行，不需要页面里的播放器。</p><pre id="copycode" tabindex="0"></pre></details>
       <details id="evidence"><summary>原项目对照与本机实验</summary><div id="refs"></div></details>
       <details id="quizbox"><summary>理解检查 · 多选并看解释</summary><fieldset id="quiz"><legend id="prompt"></legend><div id="options"></div></fieldset><button id="check">核对选择</button><div id="feedback" aria-live="polite"></div></details>
       <details id="interview"><summary>一道面试追问</summary><p><strong id="ask"></strong></p><p id="answer"></p></details>
@@ -40,5 +45,5 @@
   <footer><a href="../">订单服务进阶项目</a> · <a href="README.md">复跑说明</a> · <a href="PROJECT_STATUS.md">验收记录</a></footer>
 </main>
 <script src="routes.js"></script><script src="foundations.js"></script><script src="lessons.js"></script>
-<script src="prerequisites.js"></script><script src="player.js"></script>
+<script src="prerequisites.js"></script><script src="reader.js"></script><script src="player.js"></script>
 </body></html>

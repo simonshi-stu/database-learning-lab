@@ -1,47 +1,65 @@
 "use strict";
 // Observation calls copy state for the player. Removing them leaves runnable JS.
 function transaction(stock, pointsFail) {
-  const saved = { orders: 0, stock: stock, points: 0 }; // @start
-  record("start", "先看已经保存的三项数字。", {订单数:saved.orders, 库存:stock, 积分:0});
-  const draft = structuredClone(saved);
-  draft.orders += 1; // @order
-  record("order", "草稿里多了一单；还没有提交。", {订单数:draft.orders, 库存:draft.stock, 积分:draft.points});
-  if (draft.stock < 1) {
-    record("empty", "没有一件可扣。丢掉草稿，回到原来保存的数字。", {订单数:saved.orders, 库存:saved.stock, 积分:saved.points});
-    return saved; // @empty
+  // 记下下单前的账本，库存取自本次输入。
+  const initial = { orders: 0, stock: stock, points: 0 }; // @initialBalance
+  record("initialBalance", "下单前还没有订单，也没有积分。", {账本: "已保存", 订单数: initial.orders, 库存: initial.stock, 积分: initial.points});
+  let saved = initial;
+
+  // 复制一份草稿。提交前，所有修改都写在这份副本上。
+  const draft = structuredClone(saved); // @copyDraft
+  record("copyDraft", "草稿起初和已保存的账本相同。", {账本: "草稿", 订单数: draft.orders, 库存: draft.stock, 积分: draft.points});
+  draft.orders += 1; // @addDraftOrder
+  record("addDraftOrder", "草稿里多了一笔订单。", {账本: "草稿", 订单数: draft.orders, 库存: draft.stock, 积分: draft.points}, {订单数: [saved.orders, draft.orders]});
+
+  // 本单只买一件；缺货就丢掉草稿，返回原账本。
+  record("checkStock", "看草稿库存是否少于一件。", {账本: "草稿", 订单数: draft.orders, 库存: draft.stock, 积分: draft.points});
+  if (draft.stock < 1) { // @checkStock
+    record("rollbackOnEmptyStock", "库存不足，草稿里的订单作废。已保存的账本没有改动。", {账本: "已保存", 订单数: saved.orders, 库存: saved.stock, 积分: saved.points});
+    return saved; // @rollbackOnEmptyStock
   }
-  draft.stock -= 1; // @stock
-  record("stock", "草稿少了一件库存。此时仍能整笔撤销。", {订单数:draft.orders, 库存:draft.stock, 积分:draft.points});
-  if (pointsFail) {
-    record("fail", "积分写入出错。返回原记录，刚才的订单和扣减都不保留。", {订单数:saved.orders, 库存:saved.stock, 积分:saved.points});
-    return saved; // @fail
+  draft.stock -= 1; // @deductStock
+  record("deductStock", "从草稿库存暂扣一件。", {账本: "草稿", 订单数: draft.orders, 库存: draft.stock, 积分: draft.points}, {库存: [saved.stock, draft.stock]});
+
+  // 模拟积分写入故障。失败时，刚暂写的订单和扣货都作废。
+  record("checkPointsFailure", "检查积分写入是否会失败。", {账本: "草稿", 订单数: draft.orders, 库存: draft.stock, 积分: draft.points, 积分写入失败: pointsFail});
+  if (pointsFail) { // @checkPointsFailure
+    record("rollbackOnPointsFailure", "积分写入失败，丢掉整份草稿。返回原账本，无需再往库存加一件。", {账本: "已保存", 订单数: saved.orders, 库存: saved.stock, 积分: saved.points});
+    return saved; // @rollbackOnPointsFailure
   }
-  draft.points += 10; // @points
-  record("points", "草稿加了十分；三个数已备齐。", {订单数:draft.orders, 库存:draft.stock, 积分:draft.points});
-  record("commit", "把整份草稿当作新的已保存记录。这一步代表提交。", {订单数:draft.orders, 库存:draft.stock, 积分:draft.points});
-  return draft; // @commit
+  draft.points += 10; // @addDraftPoints
+  record("addDraftPoints", "把十分加到草稿上，等待提交。", {账本: "草稿", 订单数: draft.orders, 库存: draft.stock, 积分: draft.points}, {积分: [saved.points, draft.points]});
+
+  // 整份草稿一次提交，订单、库存和积分一起生效。
+  saved = draft; // @commit
+  record("commit", "提交后，三项暂写一起成为已保存的结果。这里比较提交前后的账本。", {账本: "已保存", 订单数: saved.orders, 库存: saved.stock, 积分: saved.points}, {订单数: [initial.orders, saved.orders], 库存: [initial.stock, saved.stock], 积分: [initial.points, saved.points]});
+  record("returnCommitted", "返回刚提交的账本。", {账本: "已保存", 订单数: saved.orders, 库存: saved.stock, 积分: saved.points});
+  return saved; // @returnCommitted
 }
 
-function placeOrder(request, saved) {
+function placeOrder(request, initial) {
+  let saved = initial;
   const item = request.items[0]; // @request
   record("request", "接口把这份购物单交给下单函数。本例只买一种商品。", {请求号:request.request_key, 商品号:item.product_id, 要买几件:item.quantity});
   const draft = structuredClone(saved); // @begin
-  record("begin", "开始事务：复制已保存的表，接下来的修改先记在草稿。", {订单:draft.orders, 可售库存:draft.stock, 明细数量:draft.items, 销售流水:draft.sales});
+  record("begin", "复制已保存的表。接下来的修改先记在草稿。", {账本:"草稿", 订单:draft.orders, 可售库存:draft.stock, 明细数量:draft.items, 销售流水:draft.sales});
   draft.orders.push(request.request_key); // @insert
-  record("insert", "先暂写订单头。能看到这一行，不代表顾客已经买到货。", {订单:draft.orders, 可售库存:draft.stock, 明细数量:draft.items, 销售流水:draft.sales});
+  record("insert", "把请求号加进草稿的订单表，还没有提交。", {账本:"草稿", 订单:draft.orders, 可售库存:draft.stock, 明细数量:draft.items, 销售流水:draft.sales}, {订单:[saved.orders,draft.orders]});
+  record("test", draft.stock < item.quantity ? "可售库存少于要买的件数，进入缺货分支。" : "可售库存足够，继续执行扣减。", {账本:"草稿", 需要:item.quantity, 可售库存:draft.stock});
   if (draft.stock < item.quantity) { // @test
-    record("test", "这次条件扣减改不到任何一行：剩余数量不够。", {需要:item.quantity, 可售库存:draft.stock});
-    record("rollback", "409 表示这次下单与现有库存冲突。撤销本次草稿，赢家的记录仍在。", {订单:saved.orders, 可售库存:saved.stock, 明细数量:saved.items, 销售流水:saved.sales, 响应:409});
+    record("rollback", "丢掉草稿，返回原账本和 409。先买到货的那笔订单一直保存在原账本中。", {账本:"已保存", 订单:saved.orders, 可售库存:saved.stock, 明细数量:saved.items, 销售流水:saved.sales, 响应:409});
     return { status: 409, tables: saved }; // @rollback
   }
   draft.stock -= item.quantity; // @deduct
-  record("deduct", "库存足够，暂扣购买数量。原库用一条带数量条件的 UPDATE 完成判断和扣减。", {订单:draft.orders, 可售库存:draft.stock, 明细数量:draft.items, 销售流水:draft.sales});
+  record("deduct", "从草稿库存暂扣购买数量。原库用一条带数量条件的 UPDATE 完成判断和扣减。", {账本:"草稿", 订单:draft.orders, 可售库存:draft.stock, 明细数量:draft.items, 销售流水:draft.sales}, {可售库存:[saved.stock,draft.stock]});
   draft.items.push(item.quantity); // @item
-  record("item", "给这笔订单补上商品明细。面板只显示每行的件数。", {订单:draft.orders, 可售库存:draft.stock, 明细数量:draft.items, 销售流水:draft.sales});
+  record("item", "在草稿里追加一行商品明细。面板只显示每行的件数。", {账本:"草稿", 订单:draft.orders, 可售库存:draft.stock, 明细数量:draft.items, 销售流水:draft.sales}, {明细数量:[saved.items,draft.items]});
   draft.sales.push(-item.quantity); // @movement
-  record("movement", "销售流水用负数记下这次扣掉的件数。", {订单:draft.orders, 可售库存:draft.stock, 明细数量:draft.items, 销售流水:draft.sales});
-  record("commit", "提交后四项一起生效。201 是接口告诉顾客：订单已创建。", {订单:draft.orders, 可售库存:draft.stock, 明细数量:draft.items, 销售流水:draft.sales, 响应:201});
-  return { status: 201, tables: draft }; // @commit
+  record("movement", "在草稿的销售流水里用负数记下扣掉的件数。", {账本:"草稿", 订单:draft.orders, 可售库存:draft.stock, 明细数量:draft.items, 销售流水:draft.sales}, {销售流水:[saved.sales,draft.sales]});
+  saved = draft; // @commit
+  record("commit", "一次提交整份草稿。和原账本相比，订单、库存、明细和流水一起生效。", {账本:"已保存", 订单:saved.orders, 可售库存:saved.stock, 明细数量:saved.items, 销售流水:saved.sales}, {订单:[initial.orders,saved.orders], 可售库存:[initial.stock,saved.stock], 明细数量:[initial.items,saved.items], 销售流水:[initial.sales,saved.sales]});
+  record("created", "订单已经创建，返回 201 和提交后的账本。", {账本:"已保存", 订单:saved.orders, 可售库存:saved.stock, 明细数量:saved.items, 销售流水:saved.sales, 响应:201});
+  return { status: 201, tables: saved }; // @created
 }
 
 function stayNights(checkIn, checkOut) {
@@ -53,7 +71,7 @@ function stayNights(checkIn, checkOut) {
   }
   for (let day = checkIn; day < checkOut; day += 1) {
     nights.push(day); // @night
-    record("night", "还没到退房日，把这一天的夜晚放进清单。", {正在看:day, 需占用的夜晚:nights});
+    record("night", "还没到退房日，把这一天的夜晚放进清单。", {正在看:day, 需占用的夜晚:nights}, {需占用的夜晚:[nights.slice(0,-1),nights]});
   }
   record("done", "到退房日，循环停止。下一位客人可以从这天入住。", {退房:checkOut, 需占用的夜晚:nights});
   return nights; // @done
@@ -66,7 +84,7 @@ function commonRoom(firstNight, secondNight) {
     if (secondNight.includes(room)) { // @lookup
       record("lookup", "这个房号也在次晚清单里。", {正在检查:room, 次晚空房:secondNight});
       shared.push(room); // @keep
-      record("keep", "把这个房号加入可连住的清单。", {正在检查:room, 两晚都空:shared});
+      record("keep", "把这个房号加入可连住的清单。", {正在检查:room, 两晚都空:shared}, {两晚都空:[shared.slice(0,-1),shared]});
     } else {
       record("lookup", "次晚没有这个房号，不能用它连住。", {正在检查:room, 次晚空房:secondNight});
     }
@@ -76,28 +94,34 @@ function commonRoom(firstNight, secondNight) {
 }
 
 function reserveRoom(occupied, failAfterNight) {
+  const initial = { booking: null, nights: [] };
+  let saved = initial;
   const nights = [2, 3]; // @dates
   record("dates", "2 日入住、4 日退房。只看唯一候选房 101 的这两晚。", {要住的夜晚:nights, 别人的占用:occupied});
   for (const night of nights) {
     if (occupied.includes(night)) { // @check
       record("check", "选房时就查到别人已经订了这一晚。没有开始写本次房晚。", {检查几号:night, 别人的占用:occupied});
-      record("reject", "保存本次被拒的决定（REJECTED）。没有为本客人新增任何房晚。", {本次预订:"REJECTED", 本次房晚:[], 别人的占用:occupied});
-      return { booking: "REJECTED", nights: [] }; // @reject
+      saved = { booking: "REJECTED", nights: [] }; // @reject
+      record("reject", "保存被拒的决定（REJECTED）。没有为本客人新增房晚。", {账本:"已保存", 本次预订:saved.booking, 本次房晚:saved.nights, 别人的占用:occupied}, {本次预订:["无记录",saved.booking]});
+      record("returnRejected", "返回已经保存的拒订结果。别人的占用仍在。", {账本:"已保存", 本次预订:saved.booking, 本次房晚:saved.nights, 别人的占用:occupied});
+      return saved; // @returnRejected
     }
     record("check", "101 在这一晚空着；还要检查剩余夜晚。", {检查几号:night, 别人的占用:occupied});
   }
   const draft = { booking: "BOOKED", nights: [] }; // @record
-  record("record", "两晚都能住 101，暂写一条预订（BOOKED）。还没提交。", {本次预订:draft.booking, 本次房晚:draft.nights, 别人的占用:occupied});
+  record("record", "两晚都能住 101，在草稿中暂写一条预订（BOOKED）。", {账本:"草稿", 本次预订:draft.booking, 本次房晚:draft.nights, 别人的占用:occupied}, {本次预订:["无记录",draft.booking]});
   for (const night of nights) {
     draft.nights.push(night); // @write
-    record("write", "在草稿里记下 101 的一晚。原库在这里写房晚明细和当前占用。", {本次预订:draft.booking, 本次房晚:draft.nights, 别人的占用:occupied});
+    record("write", "在草稿里记下 101 的这一晚。原库在这里写房晚明细和当前占用。", {账本:"草稿", 本次预订:draft.booking, 本次房晚:draft.nights, 别人的占用:occupied}, {本次房晚:[draft.nights.slice(0,-1),draft.nights]});
     if (failAfterNight) {
-      record("rollback", "首晚写入后触发 reserve_after_night 故障。撤销预订和首晚；库中没有本次决定。", {本次预订:"无记录", 本次房晚:[], 别人的占用:occupied});
-      return { booking: null, nights: [] }; // @rollback
+      record("rollback", "首晚暂写后触发 reserve_after_night 故障。丢掉草稿，返回原账本。预订和首晚都没提交。", {账本:"已保存", 本次预订:"无记录", 本次房晚:saved.nights, 别人的占用:occupied});
+      return saved; // @rollback
     }
   }
-  record("commit", "两晚写完，一起提交。现在这位客人名下有一条预订和两晚房。", {本次预订:draft.booking, 本次房晚:draft.nights, 别人的占用:occupied});
-  return draft; // @commit
+  saved = draft; // @commit
+  record("commit", "提交草稿，预订和两晚房一起写进已保存的账本。", {账本:"已保存", 本次预订:saved.booking, 本次房晚:saved.nights, 别人的占用:occupied}, {本次预订:["无记录",saved.booking], 本次房晚:[initial.nights,saved.nights]});
+  record("returnBooked", "返回已保存的预订和两条房晚。", {账本:"已保存", 本次预订:saved.booking, 本次房晚:saved.nights, 别人的占用:occupied});
+  return saved; // @returnBooked
 }
 
 const singleItem = {request_key:"order-002", items:[{product_id:1, quantity:1}]};

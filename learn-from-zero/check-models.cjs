@@ -36,7 +36,7 @@ assert.deepEqual(run("transaction",1),{orders:0,stock:0,points:0});
 assert.deepEqual(run("transaction",2),{orders:0,stock:1,points:0});
 assert.deepEqual(run("sale",0),{status:201,tables:{orders:["order-002"],stock:0,items:[1],sales:[-1]}});
 assert.deepEqual(run("sale",1),{status:409,tables:{orders:["order-001"],stock:0,items:[1],sales:[-1]}});
-assert.deepEqual(run("conflict",0),{status:201,body:{id:101,qty:1}});
+assert.deepEqual(run("conflict",0),{status:200,body:{id:101,qty:1}});
 assert.equal(run("conflict",1).status,409);
 assert.deepEqual(run("dates",0),[2,3]);assert.deepEqual(run("dates",1),[2]);assert.equal(run("dates",2),"日期无效");
 assert.deepEqual(run("rooms",0),["102"]);assert.deepEqual(run("rooms",1),[]);

@@ -7,9 +7,10 @@ function receiveUpdates(protocol) {
     const datagrams = [];
     for (const offset of arrivals) {
       datagrams.push(sent[offset]); // @datagram
-      record("datagram", "这份数据报单独交给应用；前面缺一份也可以继续收。", {本份数据报: sent[offset], 已交付的数据报: datagrams.join("、")});
+      record("datagram", "把这份数据报追加到应用已收到的清单。中间少了 B，也能交付 C。", {本份数据报: sent[offset], 已交付的数据报: datagrams}, {已交付的数据报: [datagrams.slice(0, -1), datagrams]});
     }
-    return datagrams;
+    record("returnDatagrams", "返回应用收到的两份独立数据报。", {已交付的数据报: datagrams});
+    return datagrams; // @returnDatagrams
   }
 
   const pending = new Map();
@@ -17,12 +18,14 @@ function receiveUpdates(protocol) {
   let stream = "";
   for (const offset of arrivals) {
     pending.set(offset, sent[offset]); // @buffer
-    record("buffer", "先按字节位置暂存收到的数据，查看接下来该交付哪个位置。", {收到的位置: offset, 收到的字节: sent[offset], 期待位置: nextByte});
+    record("buffer", "把刚到的字节放进暂存区的对应位置。应用还没读到它。", {暂存位置: offset, 该位置的字节: pending.get(offset), 期待位置: nextByte}, {该位置的字节: [null, pending.get(offset)]});
     while (pending.has(nextByte)) {
       stream += pending.get(nextByte); // @deliver
-      record("deliver", "期待的字节到了，把它接到应用能读的字节流末尾。", {交付的位置: nextByte, 应用可读: stream});
-      pending.delete(nextByte);
-      nextByte += 1;
+      record("deliver", "期待的字节到了，把它接到应用能读的字节流末尾。", {交付的位置: nextByte, 应用可读: stream}, {应用可读: [stream.slice(0, -1), stream]});
+      pending.delete(nextByte); // @removeBuffered
+      record("removeBuffered", "字节已交付，清掉它在暂存区占的位置。应用仍能读到刚刚交付的内容。", {暂存位置: nextByte, 该位置的字节: null, 应用可读: stream}, {该位置的字节: [sent[nextByte], null]});
+      nextByte += 1; // @advance
+      record("advance", "把期待位置向后移一个字节。", {期待位置: nextByte, 应用可读: stream}, {期待位置: [nextByte - 1, nextByte]});
     }
   }
   record("gap", "位置 1 的 B 还没到。C 暂存在接收端，应用现在只能读到 A。", {期待位置: nextByte, 暂存的字节: [...pending.values()].join(""), 应用可读: stream});
@@ -41,14 +44,17 @@ function findOrder(useIndex) {
     const position = rowById[target]; // @lookup
     record("lookup", "查事先备好的目录：317 对应位置 2。目录只告诉我们去哪里读。", {查找的订单号: target, 表中位置: position, 已读订单行数: rowsRead});
     const order = orders[position]; // @fetch
-    rowsRead += 1;
-    record("fetch", "按目录指的位置读一行，从订单里取出房号。", {订单号: order.id, 房号: order.room, 已读订单行数: rowsRead});
-    return order.room;
+    record("fetch", "按目录指的位置读一行，从订单里取出房号。", {表中位置: position, 订单号: order.id, 房号: order.room});
+    rowsRead += 1; // @countFetch
+    record("countFetch", "给这次读取计数。订单表和目录都没有改动。", {订单号: order.id, 房号: order.room, 已读订单行数: rowsRead}, {已读订单行数: [rowsRead - 1, rowsRead]});
+    record("returnRoom", "返回找到的房号。通过目录只需读一行订单。", {订单号: order.id, 房号: order.room, 已读订单行数: rowsRead});
+    return order.room; // @returnRoom
   }
   for (const order of orders) {
     rowsRead += 1; // @scan
-    record("scan", "顺着订单表读下一行，把这一行的订单号与目标比较。", {当前订单号: order.id, 目标订单号: target, 已读订单行数: rowsRead});
-    if (order.id === target) {
+    record("scan", "顺着表又读了一行，给这次读取计数。", {当前订单号: order.id, 目标订单号: target, 已读订单行数: rowsRead}, {已读订单行数: [rowsRead - 1, rowsRead]});
+    record("compare", order.id === target ? "当前订单号与目标相同，可以返回房号。" : "当前订单号不同，继续查下一行。", {当前订单号: order.id, 目标订单号: target, 已读订单行数: rowsRead});
+    if (order.id === target) { // @compare
       record("match", "订单号相同，取出这一行的房号，结束查询。", {订单号: order.id, 房号: order.room, 已读订单行数: rowsRead});
       return order.room; // @match
     }

@@ -37,8 +37,8 @@ function markDone(id) {
   completed.add(id); save("learn01-v1", [...completed]); progress();
 }
 let observing = null;
-function record(tag, explanation, state) {
-  if (observing) observing.push({tag, explanation, state:structuredClone(state)});
+function record(tag, explanation, state, writes={}) {
+  if (observing) observing.push(structuredClone({tag, explanation, state, writes}));
 }
 function runModel(model, scenario) {
   const frames = [];
@@ -46,17 +46,12 @@ function runModel(model, scenario) {
   try { model.fn(...structuredClone(model.inputs[scenario].args)); } finally { observing = null; }
   return frames;
 }
-function listing(fn) {
-  return fn.toString().split("\n").filter(text=>!text.trimStart().startsWith("record(")).map(raw => {
-    const marker = /\s*\/\/ @(\w+)\s*$/.exec(raw);
-    return {text:marker ? raw.slice(0, marker.index) : raw, tag:marker?.[1]};
-  });
-}
 function format(value) {
   if (Array.isArray(value)) return value.length ? value.map(format).join("、") : "空";
   if (value === true) return "是";
   if (value === false) return "否";
   if (value === null) return "无";
+  if (value === "") return "空字符串";
   return String(value);
 }
 function link(label, href, download) {
@@ -126,57 +121,100 @@ function showLesson() {
   el("advance").href="#"+nextId;el("advance").textContent="下一课："+byId.get(nextId).title+" →";
   const select=el("scenario"), source=el("source");
   select.replaceChildren(...model.inputs.map((s,i)=>new Option(s.label,String(i))));
-  const tags=new Map();
-  source.replaceChildren(...lines.map(({text,tag},i)=>{
-    const row=node("div","");row.className="line";row.dataset.line=String(i+1);
-    if(tag){row.dataset.tag=tag;tags.set(tag,row);}
-    const num=node("span",String(i+1));num.className="ln";num.setAttribute("aria-hidden","true");
-    row.append(num,node("code",text||" "));return row;
-  }));
+  const tags=installListing(source,lines);
+  const narrow=matchMedia("(max-width: 640px)");
+  el("sourceWrap").open=!narrow.matches;
+  el("sourceWrap").ontoggle=()=>revealLine(source,source.querySelector('[aria-current="step"]'));
   const store="learn01-reader-v2:"+id;
   const resume=load(store,null);
   if (Number.isInteger(resume?.scenario) && model.inputs[resume.scenario]) select.selectedIndex=resume.scenario;
   function sample() {
     const args=model.inputs[select.selectedIndex].args.map(arg=>JSON.stringify(arg)).join(", ");
-    el("copycode").textContent=lines.map(x=>x.text).join("\n")+`\n\nconsole.log(${model.fn.name}(${args}));`;
+    const call=`${model.fn.name}(${args})`;
+    el("sampleCall").textContent=call;
+    el("copycode").textContent=lines.map(x=>x.text).join("\n")+`\n\nconsole.log(${call});`;
+    el("copyStatus").textContent="";
   }
+  el("copy").onclick=async()=>{
+    const plain=el("copycode");
+    try {
+      await navigator.clipboard.writeText(plain.textContent);
+      el("copyStatus").textContent="已复制函数和本次调用";
+    } catch {
+      plain.parentElement.open=true;plain.focus();
+      const range=document.createRange();range.selectNodeContents(plain);
+      const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+      el("copyStatus").textContent="已选中完整示例，可用系统复制命令";
+    }
+  };
   let frames=[], index=-1;
   if(Number.isInteger(resume?.index) && resume.index>=0){
-    frames=runModel(model,select.selectedIndex);index=Math.min(resume.index,frames.length-1);
+    frames=runModel(model,select.selectedIndex);
+    const oldPilotTags={
+      transaction:[
+        ["initialBalance","addDraftOrder","deductStock","addDraftPoints","returnCommitted"],
+        ["initialBalance","addDraftOrder","rollbackOnEmptyStock"],
+        ["initialBalance","addDraftOrder","deductStock","rollbackOnPointsFailure"]],
+      conflict:[
+        ["originalOrder","retryRequest","findOriginalOrder","returnOriginalOrder"],
+        ["originalOrder","retryRequest","findOriginalOrder","returnConflict"]]
+    };
+    const tag=resume.tag ?? oldPilotTags[id]?.[select.selectedIndex]?.[resume.index];
+    let visit=0;
+    const matched=frames.findIndex(f=>f.tag===tag && ++visit===(resume.visit ?? 1));
+    index=matched>=0?matched:Math.min(resume.index,frames.length-1);
   }
   function paint() {
     const active=source.querySelector('[aria-current="step"]');if(active) active.removeAttribute("aria-current");
     el("changes").replaceChildren();
     el("prev").disabled=index<=0;el("next").disabled=index<0||index>=frames.length-1;el("end").disabled=el("next").disabled;
     el("position").textContent=index<0?"未运行":`第 ${index+1} / ${frames.length} 步`;
-    if(index<0){source.scrollTop=0;el("trace").textContent="点「运行代码」从第一步开始。每一步都标出完整函数里的对应行。";return;}
+    if(index<0){
+      source.scrollTop=0;source.scrollLeft=0;
+      for(const key of ["divider","lineNumber","frameKind","snippet","effect"]) el(key).textContent="";
+      el("trace").textContent="点「运行代码」从第一步开始。箭头指向当前执行行。";return;
+    }
     const frame=frames[index], row=tags.get(frame.tag);
     row.setAttribute("aria-current","step");
-    const top=row.offsetTop, bottom=top+row.offsetHeight;
-    if (top<source.scrollTop || bottom>source.scrollTop+source.clientHeight) source.scrollTop=top-(source.clientHeight-row.offsetHeight)/2;
-    el("trace").textContent=`第 ${row.dataset.line} 行 · ${frame.explanation}`;
+    revealLine(source,row);
+    el("divider").textContent=" · ";
+    el("lineNumber").textContent=`第 ${row.dataset.line} 行`;
+    const statement=row.querySelector("code").textContent.trim();
+    el("frameKind").textContent=["initialBalance","originalOrder"].includes(frame.tag)?"初始状态":statement.startsWith("return ")?"返回结果":"";
+    el("snippet").replaceChildren(highlightCode(statement));
+    el("snippet").scrollLeft=0;
+    el("trace").textContent=frame.explanation;
+    const changes=Object.entries(frame.writes);
+    el("effect").textContent=changes.length ? "这一步改变了："+changes.map(([key,[before,after]])=>`${key} ${format(before)} → ${format(after)}`).join("；") : "没有改数据。";
     for(const [label,value] of Object.entries(frame.state)) {
       const entry=node("div",""), dd=node("dd",format(value));
-      // Compare with the last observation of this field in the same run.
-      const before=frames.slice(0,index).reverse().find(f=>Object.hasOwn(f.state,label));
-      if(before && JSON.stringify(before.state[label])!==JSON.stringify(value)){
-        dd.textContent=format(before.state[label])+" → "+format(value);dd.className="changed";
+      if(Object.hasOwn(frame.writes,label)) dd.className="changed";
+      // Returning the saved ledger discards a draft; it does not write inventory.
+      const before=frames[index-1]?.state;
+      if (id==="transaction" && frame.tag.startsWith("rollbackOn") && before && typeof value==="number" && before[label]!==value){
+        dd.textContent=`${format(before[label])}（草稿） → ${format(value)}（已保存）`;
       }
       entry.append(node("dt",label),dd);el("changes").append(entry);
     }
     if(index===frames.length-1) markDone(id);
   }
-  function update(){save(store,{scenario:select.selectedIndex,index});paint();}
+  function update(){
+    const tag=frames[index]?.tag;
+    const visit=frames.slice(0,index+1).filter(frame=>frame.tag===tag).length;
+    save(store,{scenario:select.selectedIndex,index,tag,visit});paint();
+  }
   select.onchange=()=>{frames=[];index=-1;sample();update();};
   el("run").onclick=()=>{
     frames=runModel(model,select.selectedIndex);index=0;update();
-    if(matchMedia("(max-width: 640px)").matches) el("position").parentElement.scrollIntoView({block:"start"});
   };
   el("prev").onclick=()=>{index--;update();};el("next").onclick=()=>{index++;update();};
   el("end").onclick=()=>{index=frames.length-1;update();};
   sample();paint();progress();
 }
 buildNav();
+matchMedia("(max-width: 640px)").addEventListener("change", event=>{
+  el("sourceWrap").open=!event.matches;
+});
 if(matchMedia("(max-width: 800px)").matches) el("directory").open=false;
 el("navlist").addEventListener("click",e=>{if(e.target.closest("a") && matchMedia("(max-width: 800px)").matches) el("directory").open=false;});
 window.addEventListener("hashchange",showLesson);

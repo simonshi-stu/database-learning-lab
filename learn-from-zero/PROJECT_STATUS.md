@@ -1,6 +1,22 @@
 # 后端从零学｜验收与交接
 
-2026-12-02 · 发布目标为原仓库 `gh-pages` 分支的 `learn-from-zero/`。接手时 `git ls-remote` 和 Pages 最近一次成功构建均指向 `288281167ec8dd306751db9c549217da76b6754e`。基线只有单文件页面、README 和两个 Python 下载。保留原入口、11 个旧片段地址与 `learn01-v1` 完成记录；新增逐课场景/步号存储，不迁移或清空旧数据。
+## 当前轮次：读一行，走一步
+
+从干净工作树核对并抓取远端 `gh-pages`，在 `3d282aba4a6db24436b071014ce2d344e0c7f306` 上新建 `course/step-reader-v3`。`2882811` 是更早的交接基线。本轮只改 `learn-from-zero/`；保留 16 个已有 ID、所有场景、理解检查、下载地址和 `learn01-v1`。
+
+先在 1280px、390px 跑两关的 5 个输入，真实复制函数与调用执行。事务成功结果为 `(订单 1，库存 0，积分 10)`；缺货 `(0,0,0)`；积分失败先看到扣货，再指向回滚的 `return saved`，结果 `(0,1,0)`，未走提交行。K1 原件数 1，再买 1 件取回订单 101（本课 200），改买 2 件为 409；库存在两个分支一直为 0。原项目的 201 约定没有改变。两关通过后，其他已有课程共用同一播放器。
+
+**映射与恢复：** 每条观察记录携带语句标签，不存手写行号。页面先从同一函数提取纯代码，再给实际命中的标签找行；高亮和复制的字符来自同一份文本。每帧保存独立的值快照及明确的写入前后值。无写入不会因为切换查看的对象而被说成写入。刷新用场景、标签及本次循环的出现次数定位；兼容旧版两关的步号。测试包含插入函数前置注释、按实际断点顺序检查未执行分支、键盘单步和仅滚动代码框。
+
+**本地实测：** 1280×900、390×844 各逐步检查全部 16 课、36 个输入、218 帧；每个输入都从真实剪贴板复制到没有课程脚本的新页面执行，结果与播放器一致。两关共 5 个输入、31 帧，核对账本与返回分支。场景切换、前后单步、最终结果、刷新、浏览器前进/回退、旧进度与旧书签恢复通过；4 个下载逐文件比对，多选正误均已点测。V8 断点命中序列与全部帧一一对应。
+
+**编码与显示：** 项目文本严格 UTF-8 解码成功，无替换字符。高亮器用文本节点添加语法颜色，不拼 HTML。浏览器读取到原样的 `<`、`!==`、`"K1"` 和中文注释；实际执行了复制结果。Windows Chromium 报告代码关键字用 Consolas，中文注释回退到 Microsoft YaHei；正文 15px、行高 24.75px，长行在代码框内横向滚动。
+
+验收截图：[事务回滚](evidence/transaction-rollback.png) · [HTTP 409](evidence/http-409.png) · [390px](evidence/mobile-step.png)。可用 `node learn-from-zero/check-browser.cjs http://127.0.0.1:18763/learn-from-zero/ --pilots --screenshots <输出目录>` 重拍。
+
+## 历史轮次：源码路线
+
+首次接手时 `git ls-remote` 和 Pages 最近一次成功构建均指向 `288281167ec8dd306751db9c549217da76b6754e`。基线只有单文件页面、README 和两个 Python 下载。
 
 ## 已执行：真实源码与教学模型
 
@@ -27,6 +43,8 @@
 
 ```powershell
 node learn-from-zero/check-models.cjs
+node learn-from-zero/check-paths.cjs --pilots
+node learn-from-zero/check-paths.cjs
 & E:\Projects\commerce-ledger\.venv\Scripts\python.exe -B learn-from-zero/sales_source_lab.py E:\Projects\learn-source-commerce-0659
 py -3 -B learn-from-zero/hotel_source_lab.py E:\Projects\learn-source-hotel-7151
 py -3 -B learn-from-zero/真实项目实验.py
