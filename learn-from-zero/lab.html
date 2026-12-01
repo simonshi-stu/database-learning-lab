@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>在线实验台 · 后端从零学</title><link rel="stylesheet" href="course.css">
+  <style>
+    main{max-width:960px}.lab-head{padding-bottom:8px}.lab-controls,.transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0}
+    .lab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;margin-top:14px}
+    #rail{margin:0;padding:0;list-style:none}#rail button{width:100%;text-align:left;font-size:.93rem;margin-bottom:4px;padding:5px 9px}
+    #rail [aria-current=step]{border-color:var(--green);background:#ddf1eb;font-weight:700}
+    .lab-grid section,.panel{min-width:0}.panel pre{max-width:100%;overflow-x:auto;background:white;padding:6px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+    #values{margin:10px 0}#values dd{overflow-wrap:anywhere}#values dd small{font-size:.82em;color:#52666b;margin-right:.65em}#mode{font-weight:700;color:var(--green)}
+    #phase{color:#075b4f;font-weight:700}#error:not(:empty){color:#852b20;background:#fff1e9;padding:8px}
+    #flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0;padding:0;list-style:none}
+    #flow li{font-size:.85rem;color:#47616a;display:flex;align-items:center;gap:4px}#flow li+li::before{content:"→";color:#56736b}
+    #flow span{padding:2px 7px;border-radius:4px;background:#eef3f4}#flow [aria-current=step] span{background:#06655e;color:white;font-weight:700}
+    @media(prefers-reduced-motion:no-preference){#flow [aria-current=step] span{animation:arrive .28s ease-out}@keyframes arrive{from{transform:translateY(-3px)}to{transform:none}}}
+    #labTitle{font-size:1.35rem}#action{min-width:8em}
+    @media(max-width:640px){.lab-grid{grid-template-columns:minmax(0,1fr);gap:8px}.focus-panel{grid-row:1}
+      #rail{display:flex;gap:5px;overflow-x:auto;padding:2px}#rail li{flex:0 0 auto}#rail button{max-width:13em}}
+  </style>
+</head><body><main>
+  <header class="lab-head"><a id="back" href="index.html">← 返回课程</a><h1>在线实验台</h1>
+    <p>不用下载。选一个场景，逐步看请求、写入和最终留下的数据。</p></header>
+  <article>
+    <div class="lab-controls"><label for="case">实验场景</label><select id="case"></select><button id="action" class="primary">开始</button></div>
+    <h2 id="labTitle"></h2><p id="mode"></p><p id="boundary"></p><p id="error" role="alert"></p>
+    <div id="viewer" hidden>
+      <ol id="flow" aria-label="本次流程的阶段"></ol>
+      <div class="transport"><button id="play">自动播放</button><button id="prev">上一步</button><button id="next">下一步</button><button id="end">看最终结果</button></div>
+      <div class="lab-grid"><section><h3>流程位置</h3><ol id="rail" aria-label="跳到指定步骤"></ol></section>
+        <section class="focus-panel panel" aria-live="polite" aria-atomic="true"><p id="phase"></p><h3 id="stepTitle"></h3><p id="note"></p>
+          <dl id="values"></dl><details id="sqlBox" hidden><summary>查看这一步执行的 SQL</summary><pre id="sql"></pre></details><a id="sourceLink" hidden>对照这一步的原项目代码 →</a></section></div>
+    </div>
+    <noscript>实验台需要开启 JavaScript；也可使用课程里的本机实验脚本。</noscript>
+  </article>
+  <footer><a href="evidence/online-sql-rollback.gif">只看动图：从扣库存到整笔回滚</a> · <a href="README.md">复跑说明与数据来源</a></footer>
+</main>
+<script src="replays/sales.js"></script><script src="replays/hotel.js"></script>
+<script src="vendor/sqljs/sql-wasm.js"></script><script src="live-sql.js"></script><script src="lab-player.js"></script>
+</body></html>

@@ -18,7 +18,11 @@
 | [同房连住](https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/#rooms) | 改次晚空房清单 | 两晚各有空房，房号不重合时，仍找不到一间能住全程的房。 |
 | [进入写库](https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/#nights) | 两晚可住 / 第二晚已被占 / 首晚暂写后出错 | 成功留一条 `BOOKED` 和两晚；提前拒绝留 `REJECTED` 和事件、零新增房晚；中途故障连本次预订和事件也不留。 |
 
-**执行边界。** 页面真的执行展示的 JavaScript，但内存对象模拟业务表和回复，不连原项目、不执行 SQL。控制台示例包含本次输入和完整可运行函数。浏览器的抢最后一件场景只回放赢家已提交后的局面；本机销售实验才同时发起两个请求。`真实项目实验.py` 保留了原下载地址；它真实执行 SQLite，但积分、Outbox、直接撞房晚唯一约束都是**独立教学扩展**。
+**在线实验台（无需安装）。** [运行积分回滚](https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/lab.html#sql-fault)会在浏览器中新建内存数据库，实际执行 SQL。每步显示这次运行的读数；重新运行从初始数据开始。积分、Outbox 和故意跳过选房检查来触发房晚冲突，都是独立教学实验。SQLite 引擎与网页同站提供，不需访问第三方服务。离线使用实验台时须通过本地 HTTP 服务器打开，不能只双击 HTML。
+
+[回放两个顾客抢最后一件](https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/lab.html#sale-race)或[回放订房中途故障](https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/lab.html#hotel-fault)，可以逐步看请求、处理和最终查到的账本，也可以自动播放和暂停。回放数据来自固定版本的 Python 原项目及临时测试库。GitHub Pages 提供静态文件，不运行 Python 服务；查看回放不会下单，也不会覆盖原数据库。课程首页的代码阅读器仍执行可复制的 JavaScript 教学函数，不连接 SQL 或业务服务。
+
+[不点按钮，只看回滚动图](evidence/online-sql-rollback.gif)：5 张画面截自浏览器实际运行。订单 101 暂写、库存从 1 变为 0；回滚后再查询，订单消失，库存为 1，没有积分。
 
 ### 固定版本的原项目
 

@@ -1,6 +1,14 @@
 # 后端从零学｜验收与交接
 
-## 当前轮次：读一行，走一步
+## 当前轮次：原项目回放与在线实验
+
+基线 `cc16b75233e64dbe4a4ad170879f5767d4aaa284`。新增 [在线实验台](lab.html)、[回滚动图](evidence/online-sql-rollback.gif)，保留阅读器和 Python 下载。网页不部署业务 API。
+
+- 7 个教学场景用同站提供的 `sql.js` 现场执行 SQLite：事务、消息重投、房晚唯一约束。每次新建内存库，读数取自 SQL 查询；[依赖文件](vendor/sqljs/)含许可证和版本来源。
+- 7 个销售、4 个酒店原项目场景从固定版本实跑导出。用原有命令运行 `sales_source_lab.py` 或 `hotel_source_lab.py`，在结尾加上 `--export learn-from-zero/replays/sales.js` 或 `--export learn-from-zero/replays/hotel.js` 可更新数据。并发赢家可能随运行变化。
+- 本地 Chromium 1280px 和 390px 各验证 18 个场景、114 步。`node learn-from-zero/check-lab.cjs <课程目录网址>` 可检查流程、重跑、自动播放、返回课文及引擎加载失败的处理。390px 为模拟视口；未测真实手机、Safari 和 Firefox。
+
+## 上一轮：读一行，走一步
 
 从干净工作树核对并抓取远端 `gh-pages`，在 `3d282aba4a6db24436b071014ce2d344e0c7f306` 上新建 `course/step-reader-v3`。`2882811` 是更早的交接基线。本轮只改 `learn-from-zero/`；保留 16 个已有 ID、所有场景、理解检查、下载地址和 `learn01-v1`。
 

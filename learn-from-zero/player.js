@@ -59,6 +59,18 @@ function link(label, href, download) {
   if (download) a.download=download;
   return a;
 }
+const labChoices={
+  transaction:["sql-success","sql-empty","sql-fault"],outbox:["sql-outbox-retry","sql-outbox-ok"],
+  sale:["sale-create","sale-race"],conflict:["sale-retry","sale-conflict"],created:["sale-create","sale-race"],
+  ok:["sale-read","sale-missing"],dates:["hotel-booked","hotel-booked","hotel-booked"],
+  rooms:["hotel-booked","hotel-split"],nights:["hotel-booked","hotel-rejected","hotel-fault"]
+};
+function labLink(id, scenario) {
+  const target=labChoices[id]?.[scenario];
+  if (!target) return null;
+  const label=target.startsWith("sql-")?"在浏览器运行真实 SQLite →":id==="dates"?"看原项目怎样记录两晚住宿 →":target==="sale-create"?"看原项目怎样创建一笔订单 →":"播放原项目的真实运行记录 →";
+  return link(label,`lab.html?from=${id}#${target}`);
+}
 function sources(id) {
   const out=el("refs"); out.replaceChildren();
   const sale=["sale","conflict","created","ok"].includes(id);
@@ -134,6 +146,13 @@ function showLesson() {
     el("sampleCall").textContent=call;
     el("copycode").textContent=lines.map(x=>x.text).join("\n")+`\n\nconsole.log(${call});`;
     el("copyStatus").textContent="";
+    const entry=labLink(id,select.selectedIndex);
+    el("onlineLab").hidden=!entry;
+    el("onlineLab").replaceChildren(...(entry?[entry]:[]));
+    el("refs").querySelector(".lab-entry")?.remove();
+    if(entry) {
+      const p=node("p","在线学习，无需安装：");p.className="lab-entry";p.append(entry.cloneNode(true));el("refs").prepend(p);
+    }
   }
   el("copy").onclick=async()=>{
     const plain=el("copycode");
