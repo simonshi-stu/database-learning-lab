@@ -1,4 +1,8 @@
-"""Python 3 标准库实验。运行：python project_lab.py。不会写本机文件。"""
+"""教学扩展，不调用原项目。运行 python project_lab.py，使用真实内存 SQLite。
+
+积分和 Outbox 是假设场景。酒店例故意跳过选房，直接写重复键来观察
+数据库约束；原项目的提前拒绝与首晚故障分别见 hotel_source_lab.py。
+"""
 import sqlite3
 from contextlib import closing
 

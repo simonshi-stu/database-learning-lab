@@ -1,193 +1,44 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>计算机基础 从零到项目</title>
-<style>
-:root{color:#182737;background:#f4f6fa;font:16px/1.55 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}main{max-width:1160px;margin:auto;padding:24px}header{margin:0 0 20px}h1{font-size:clamp(25px,5vw,39px);line-height:1.2;margin:4px 0 10px}h2{font-size:26px;margin:0}h3{margin:14px 0 5px}p{margin:5px 0 10px}.tag{color:#075f59;font-weight:700}.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:16px}.card,nav{background:#fff;border:1px solid #dbe2ea;border-radius:14px;padding:18px}.navbtn{display:block;width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}.navbtn[aria-current=true]{background:#e0f4f1;border-color:#138375}button,select{color:inherit;background:#fff;border:1px solid #aebdcc;padding:8px 11px;border-radius:8px;font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.48}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #006b62;outline-offset:2px}.primary{background:#006b62;color:#fff;border-color:#006b62}.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:12px 0}.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#eef2f7;border-radius:8px;font:14px/1.5 ui-monospace,monospace;max-height:380px;overflow:auto}#trace{background:#e9f7f2}details,fieldset{border:1px solid #dbe2ea;border-radius:9px;padding:10px 12px;margin:12px 0}summary{cursor:pointer;font-weight:650}label.option{display:flex;gap:8px;align-items:baseline;padding:6px 0}fieldset{min-width:0}small{font-size:.87rem}.flow{background:#f2f7fb;border-radius:8px;padding:9px;margin:10px 0}.muted{color:#43586b}.changes{display:grid;gap:5px;margin:8px 0}.state{border-radius:6px;background:#f5f7fa;padding:6px 8px;overflow-wrap:anywhere}.state.changed{background:#dff5ed;border-left:3px solid #007c6b}.state span{color:#43586b}a{color:#075f59}
-@media(max-width:730px){main{padding:12px}.layout,.split{grid-template-columns:minmax(0,1fr)}nav{padding:10px}#navlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.navbtn{margin:0;font-size:14px}h2{font-size:23px}}
-</style>
-<main><header><div class="tag">可运行的零基础课 · 第一版</div><h1>计算机基础 从零到项目</h1><p>拿销售下单和酒店订房学概念。代码已经写好：<strong>先运行，再单步看变化，想测理解再做多选。</strong></p><small class="muted">课程按浏览器里运行的教学代码演示，HTTP、数据库和 TCP 关均注明模拟边界。真实 SQLite 实验可另外下载。</small><details><summary>先看两个项目的整体路线</summary><p><strong>销售</strong>：顾客点下单 → API 接收商品与数量 → 服务检查库存和请求编号 → 数据库一起写订单、库存和流水 → 回前端结果。</p><p><strong>酒店</strong>：客人填入住与退房 → API 校验日期 → 服务找每晚都空且符合要求的房 → 数据库一起写预订与所有房晚 → 回前端结果。</p><p>这两条都是项目导读。下面每一关只取其中一步拆开；积分是额外教学场景，不是销售原项目功能。</p></details></header>
-<div class="layout"><nav aria-label="课程目录"><strong>课程目录</strong><div id="navlist"></div><p id="progress" class="muted"></p></nav><article id="app" class="card"></article></div><p class="muted">进阶原项目：<a href="https://github.com/simonshi-stu/commerce-ledger/blob/0659bd591d3b23b05f21e07609acd3dbe8f18c8b/docs/10-order-code-map.md">销售下单代码导读</a> · <a href="https://github.com/simonshi-stu/hotel-reservation-lab">酒店分房实验台</a> · <a href="../">订单服务进阶项目</a></p></main>
-<script>
-"use strict";
-function transaction(mode){
-  const saved={orders:0,stock:mode==="缺货"?0:1,points:0};
-  const draft={...saved}, frames=[["开始", {...saved}]];
-  draft.orders++; frames.push(["暂写订单", {...draft}]);
-  if(draft.stock<1) return [...frames,["扣库存失败，撤销暂写",saved]];
-  draft.stock--; frames.push(["暂扣库存", {...draft}]);
-  if(mode==="积分写入失败") return [...frames,["积分失败，订单与库存一起撤销",saved]];
-  draft.points+=10;
-  return [...frames,["提交，三项一起保留",draft]];
-}
-function readOrder(mode){
-  const order=mode==="有这笔单"?{id:101,qty:1}:null;
-  return [["浏览器请求",{method:"GET",path:"/orders/101"}],
-          ["服务查记录",{order}],
-          ["示例 HTTP 响应",order?{status:200,body:order}:{status:404,body:{error:"找不到订单"}}]];
-}
-function createOrder(mode){
-  const stock=mode==="有货"?1:0;
-  const res=stock>0?{status:201,order:101,stock:stock-1}:{status:409,reason:"库存不足",stock};
-  return [["请求",{method:"POST",path:"/orders",qty:1}],["检查当前库存",{stock}],["示例 HTTP 响应",res]];
-}
-function sameKey(mode){
-  const original={key:"K1",qty:1,order:101,stock:0};
-  const received={key:"K1",qty:mode==="数量不变"?1:2};
-  const matches=received.qty===original.qty;
-  return [["已提交",original],["再次收到请求",received],
-          ["示例 HTTP 响应",matches?{status:200,order:101,stock:0}:{status:409,reason:"同一请求键的内容不同",stock:0}]];
-}
-function commonRoom(mode){
-  const first=["101","102"], second=mode==="两晚有同一间"?["102","103"]:["103"];
-  const shared=first.filter(room=>second.includes(room));
-  return [["第 1 晚空房",first],["第 2 晚空房",second],
-          ["两晚都空的房号",shared],["结果",{canBook:shared.length>0,room:shared[0]??null}]];
-}
-function bookNights(mode){
-  const saved={bookings:[],occupied:[mode==="第二晚被占"?"12-03/101":"12-03/102"]};
-  const slots=["12-02/101","12-03/101"];
-  const draft={bookings:[501],occupied:[...saved.occupied]};
-  const frames=[["开始",saved]];
-  for(const slot of slots){
-    if(draft.occupied.includes(slot)) return [...frames,["冲突，撤销整笔预订",saved]];
-    draft.occupied.push(slot); frames.push(["暂写房晚 "+slot,{...draft,occupied:[...draft.occupied]}]);
-  }
-  return [...frames,["提交",draft]];
-}
-function outbox(mode){
-  const seen=new Set();let points=0;
-  function receive(event){
-    if(!seen.has(event)){seen.add(event);points+=10;}
-    return {received:[...seen],points};
-  }
-  const frames=[["订单与待发任务一同提交",{sender:"待发 E101",received:[],points}]];
-  const first=receive("E101");
-  if(mode==="回复丢失"){
-    frames.push(["积分已加，发送方还没收到确认",{sender:"待发 E101",...first}]);
-    return [...frames,["重发同一个编号，收到确认",{sender:"已确认",...receive("E101")}]];
-  }
-  return [...frames,["收到确认",{sender:"已确认",...first}]];
-}
-function tcpOrHttp(mode){
-  const requests=new Set(), receivedBytes=new Set();
-  function receive(seq,request){
-    if(!receivedBytes.has(seq)){receivedBytes.add(seq);requests.add(request);}
-    return {deliveredSegments:[...receivedBytes],httpRequests:[...requests]};
-  }
-  const first=receive(100,"请求1");
-  const retransmit=mode==="TCP 重传";
-  return [["应用接收第一次请求",first],
-    [retransmit?"重传相同序号，不交付第二次":"应用再发一次请求，使用新的字节序号",
-     retransmit?receive(100,"请求1"):receive(200,"请求2")]];
-}
-function bplus(mode){
-  const keys=[10,20,30], frames=[["一片叶子还能放 3 个键",{leaf:[...keys]}]];
-  keys.push(40);
-  const left=keys.slice(0,2),right=keys.slice(2);
-  const sep=right[0], leaf={keys:left,next:{keys:right,next:null}};
-  frames.push(["第 4 个键使叶子分裂",{root:[sep],left,right}]);
-  if(mode==="找 30") return [...frames,["等于路标，去右叶",{key:30,found:right.includes(30)}]];
-  const found=[];
-  for(let p=leaf;p;p=p.next) for(const k of p.keys) if(k>=15&&k<=35) found.push(k);
-  return [...frames,["从左叶沿 next 到右叶，筛选区间",{range:[15,35],found}]];
-}
-function twoSum(mode){
-  const values=mode==="重复值"?[3,3]:[2,7,11,15], target=mode==="重复值"?6:9;
-  const seen=new Map(), steps=[["输入",{values,target}]];
-  for(let i=0;i<values.length;i++){
-    const x=values[i], need=target-x;
-    steps.push(["先查补数",{i,x,need,seen:[...seen]}]);
-    if(seen.has(need)) return [...steps,["找到两个不同位置",{answer:[seen.get(need),i]}]];
-    seen.set(x,i);
-  }
-  return [...steps,["无解",{answer:[]}]];
-}
-function binarySearch(mode){
-  const keys=[10,20,30,40,50], target=mode==="找 40"?40:25;
-  let left=0,right=keys.length-1; const frames=[["输入",{keys,target}]];
-  while(left<=right){
-    const mid=Math.floor((left+right)/2);
-    frames.push(["比较中点",{left,right,mid,value:keys[mid],target}]);
-    if(keys[mid]===target)return [...frames,["找到",{index:mid}]];
-    if(keys[mid]<target)left=mid+1;else right=mid-1;
-  }
-  return [...frames,["区间用尽",{index:-1}]];
-}
-const L=[
-["transaction","销售","事务与回滚","订单写了，积分失败，怎么办？","同一次下单的三项修改要一起成功。看「暂写」和「已保存」的区别。","点运行后读三栏：订单、库存、积分。库存变化只是暂写还是最终状态，取决于有没有提交。",["缺货","有货","积分写入失败"],transaction,"浏览器模拟 SQLite 事务；下方另有真实 SQLite 实验。","库存原有 1，暂扣后积分失败，哪些说法对？",["暂扣过的库存会恢复为 1","订单不保留","积分会保留 10","只有外部服务发出的请求也会自动撤回"],[0,1],["回滚撤销了本事务中的库存修改。","订单和扣库存处于同一事务，都撤销。","这里积分写入失败，不保留。","本地事务管不到外部服务。"],"如果 INSERT 已执行但没有 COMMIT，订单算成功吗？","不算。它可以在当前事务里暂时可见，只有事务提交才算这笔业务完成。"],
-["ok","网络","HTTP 200 成功","打开订单详情，浏览器怎么知道查成功了？","GET 是请求方法；200 是服务端回应的状态码，表示这个 HTTP 请求成功。","把场景切到「找不到」，对比 200 和 404；再看响应正文里有什么。",["有这笔单","找不到"],readOrder,"浏览器演示 HTTP 响应对象，没有发真实网络请求。","关于 GET /orders/101 返回 200，哪些说法对？",["代表这次请求成功","读详情不等于创建了新订单","一次 200 能证明所有后续任务已完成","状态码和正文是同一个字段"],[0,1],["是成功的 HTTP 状态码。","GET 读已有资源。","只代表该 HTTP 请求成功。","状态码和正文是响应的不同部分。"],"为什么不能只看 200？","它只说明这次 HTTP 请求成功，还要看正文返回了什么。"],
-["created","网络","HTTP 201 创建成功","点了提交，系统新建了一笔订单。","201 表示请求成功且创建了资源；这里是新订单。它和 200 都是成功响应，但 201 更明确。","比较有货和售罄两次运行：库存变化和 HTTP 响应要一起看。",["有货","售罄"],createOrder,"浏览器演示 HTTP 响应对象；售罄用 409 是本课接口约定，不是所有系统的固定答案。","关于这里的 201，哪些说法对？",["新订单已创建","201 属于 2xx 成功状态","201 是库存不足","每次查询订单都应该回 201"],[0,1],["本例成功创建了订单 101。","第一个数字 2 表明它属于成功状态类别。","库存冲突在本示例走 409。","查询未创建资源。"],"200 和 201 怎么区别？","都是成功；201 特意说明新增了资源，GET 详情通常用 200。"],
-["conflict","网络","HTTP 409 状态冲突","同一个请求号 K1，第一次买 1 件，第二次说买 2 件。","409 告诉前端：请求与服务器当前状态冲突。这里不是语法错，是 K1 已绑定另一份请求内容。","分别运行数量不变和数量改了，观察订单与库存没有重复变更。",["数量不变","数量改了"],sameKey,"浏览器演示 HTTP 响应对象。200 回放与 409 冲突是此课示例的接口约定。","同键但数量修改，哪些处理合理？",["返回 409，解释冲突原因","不再扣库存","直接改旧订单数量","一看到 409 就拿着同样的请求无限重试"],[0,1],["与同一键已绑定的请求冲突。","这次请求没有成功成为新订单。","不能把重复提交机制当成修改订单接口。","内容冲突不会因为原样重复发送而自动解决。"],"超时后重发原请求为什么要用同一个键？","同键同内容可找回原结果；同键不同内容需识别冲突，而不是再扣一次。"],
-["rooms","酒店","连续入住与交集","每晚都有空房，为什么还是订不了同一间？","同一间房连住，需要找出每晚都空的房号。把两张房号表叠起来，找共同项。","切两个场景，观察可订房号。两晚有房不等于有一间房连空两晚。",["两晚没有同一间","两晚有同一间"],commonRoom,"酒店项目的简化业务规则；尚未进入房型、床型、升级策略。","第一晚 101、102 空，第二晚只有 103 空。哪些说法正确？",["两晚各有空房","没有同一间可住完整两晚","自动换房与同房连住完全一样","只需检查第一晚"],[0,1],["两个集合都不是空。","两个集合的交集为空。","换房需要独立的产品规则，不是同一间连住。","这一题必须检查整个入住区间。"],"12 月 2 日入住、12 月 4 日退房，检查哪几晚？","查 12 月 2 日和 3 日两晚，通常不占退房日当晚。"],
-["nights","酒店","房晚也要一起提交","第一晚已经暂写，第二晚后来发现被占。","酒店预订和房晚也是一笔业务。失败要撤销这次暂写，不能把别人的房晚也删掉。","注意两份记录：原有的占用始终保留，你的暂写只有成功时才保留。",["第二晚被占","两晚都可写"],bookNights,"教学模型。冲突场景预置 101 两晚；再由另一笔订单先占第二晚。","第二晚冲突后，最后留下哪些数据？",["已有客户的占用","本次失败前数据库已有的记录","本次新预订的第一晚","本次失败的订单 501"],[0,1],["对方的占用不是本次暂写。","只撤销自己这次尚未提交的修改。","第一晚不能单独保留。","失败订单不应留下半成品。"],"前端查到可订后，数据库还要检查吗？","要。查完到写入之间别人可能抢先。可以在真实库中以事务与房晚唯一约束兜底。"],
-["outbox","销售","Outbox 和重试","积分服务加了 10 分，但回复没回来。","订单和待发送任务一起提交。后台可以重发，但接收方要认同一个编号，不能再加 10 分。","比较发件状态、接收记录和积分三栏；「待发」有时表示未收到确认，不代表对方没做。",["回复丢失","正常确认"],outbox,"浏览器模拟两个服务，Set 仅演示去重。生产系统用持久记录，并与加积分在同一事务内写入。","响应丢了，下面哪些说法对？",["发送方可能仍显示待发","重发应沿用 E101","回滚订单库可以撤销已发积分","接收方应把 E101 记录和实际发积分一起提交"],[0,1,3],["它不知道对方已经成功。","同一事件编号才能识别重复。","本地事务管不到另一个服务的已提交写入。","分开提交，崩溃可能造成漏发或重复发。"],"怎么区分重试和对账？","重试是再送同一事件；对账是事后比较应发和实发，例如应发 10、实发 0，再查是否待发或真正漏发。"],
-["tcp","网络","TCP 重传和业务重试","丢了一段网络数据，会不会凭空多一笔订单？","TCP 重传是补送同一段字节。用户再发 HTTP 请求，是应用层新发了一次下单。","比较两个场景的序号和应用收到的请求数。",["TCP 重传","HTTP 重试"],tcpOrHttp,"简化协议模型，不模拟真实 TCP 报文、序号回绕和拥塞。","下面哪些说法正确？",["同段 TCP 重传不会让应用重复收到那段字节","应用层重发下单可能带来第二次业务执行","TCP 可靠等于业务幂等","用请求编号做幂等属于业务设计"],[0,1,3],["TCP 会识别重传并重组字节流。","上一次可能已经成功提交。","这是不同层，不能混为一谈。","编号把两次请求关联到一次业务动作。"],"怎么向面试官解释已经提交但超时？","请求没收到回复不等于失败，用原请求编号重试或查询原结果。"],
-["tree","数据结构","B+ 树的叶子和路标","插入第四个订单号，为什么树中多了一个 30？","底层放数据，上层放路标。上面的 30 不是多一条订单，只是右边最小值。","看单次分裂，再切点查和范围查询；范围查询沿底层连接继续找。",["找 30","查 15 到 35"],bplus,"单次叶子分裂模型，不是完整数据库的 B+ 树，也不含磁盘、删除和多级分裂。","关于图里的 30，哪些说法对？",["上层 30 是导航键","等于 30，在本例向右","上层多一个 30 代表多一笔订单","范围查询可以沿叶子链继续"],[0,1,3],["它用于决定走哪边。","本例使用右边最小键当路标。","实际订单键保留在叶子。","这就是叶子相连的用途。"],"查 15 到 35 会取到哪几个键？","先到左叶取 20，过链到右叶取 30；40 超过范围。"],
-["twosum","算法","哈希表查补数","订单小票要找两项，凑成指定金额。","哈希表当作快速查询的备忘录：值对应它之前出现的位置。先查补数，再记当前值。","切到 [3,3]，观察为什么两个相同的值可以来自不同位置。",["一般输入","重复值"],twoSum,"真实执行下方 JavaScript，Map 是键值表；不是订单系统的线上功能。","为什么要先查再记？",["保证不会用到当前下标两次","两个相同值仍可组成答案","必须给数组排序","未看过的位置不能作为已记录答案"],[0,1,3],["查询时备忘录只含之前扫过的位置。","如 [3,3] 的两个 3 来自不同位置。","此解不需要排序。","先查再记正好保障这条规则。"],"用一句话解释时间和空间复杂度？","遍历一遍，哈希查找平均常数时间，总体平均 O(n) 时间和 O(n) 空间。"],
-["binary","算法","二分查找","订单号已排序，怎样用更少次数找一个号？","每次和中间比，能排除一半。关键前提是已经排序。","切到找不到的输入，看左右边界怎样结束。",["找 40","找 25"],binarySearch,"真实执行下方 JavaScript。目标不存在时返回 -1。","哪些说法正确？",["数组需要有序","每次更新边界都必须舍去已比较中点","找到前必须把所有元素扫一遍","区间变空就可以判定没找到"],[0,1,3],["只因有序才能排除整半。","不舍去中点可能卡在原区间。","二分每次排除一半。","这就是 left > right 的终止条件。"],"二分查找和 B+ 树有什么共同思路？","都用有序键排除不可能的范围。B+ 树能用多个路标做多路分支。"]];
-const el=id=>document.getElementById(id);
-const make=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e};
-let completed=new Set();
-try{completed=new Set(JSON.parse(localStorage.getItem("learn01-v1")||"[]"))}catch{}
-function updateProgress(){el("progress").textContent="已看完回放："+L.filter(x=>completed.has(x[0])).length+" / "+L.length+" 关";}
-function showLesson(){
-  const i=Math.max(0,L.findIndex(x=>x[0]===location.hash.slice(1)));
-  const [id,group,title,scene,term,watch,cases,run,limit,prompt,options,correct,feedback,ask,answer]=L[i];
-  document.title=title+" · 计算机基础 从零到项目";
-  const nav=el("navlist");nav.replaceChildren();
-  L.forEach(([key,g,t],j)=>{
-    const b=make("button",(j+1)+" · "+t);b.className="navbtn";b.type="button";
-    if(key===id)b.setAttribute("aria-current","true");
-    b.onclick=()=>{location.hash=key};nav.append(b);
-  });updateProgress();
-  const app=el("app");
-  app.innerHTML='<div class="tag" id="label"></div><h2 id="title"></h2><p id="scene"></p><div id="term" class="flow"></div><p id="watch"></p><small class="muted" id="limit"></small><div class="actions"><label for="scenario">场景</label><select id="scenario"></select><button class="primary" id="run">运行代码</button><button id="prev" disabled>上一步</button><button id="next" disabled>下一步</button><button id="end" disabled>看最终结果</button></div><div class="split"><section><h3>这一关的完整函数</h3><pre id="source"></pre></section><section><h3>这一步发生了什么</h3><pre id="trace" role="status"></pre></section></div><div id="changes" class="changes" aria-label="数据变化"></div><p id="extra"></p><details><summary>理解检查（可选多选）</summary><fieldset id="quiz"><legend id="prompt"></legend><div id="options"></div></fieldset><button id="check">核对选择</button><div id="feedback" aria-live="polite"></div></details><details><summary>面试追问怎么答</summary><strong id="ask"></strong><p id="answer"></p></details><div class="actions"><button id="advance"></button></div>';
-  el("label").textContent=group+" · 第 "+(i+1)+" 关 / "+L.length;
-  for(const [k,v] of Object.entries({title,scene,term,watch,limit,prompt,ask,answer}))el(k).textContent=v;
-  el("source").textContent=run.toString();
-  cases.forEach(c=>el("scenario").append(make("option",c)));
-  if(id==="transaction"||id==="nights"||id==="outbox"){
-    const a=make("a","下载可在本机运行的真实 SQLite 项目实验");a.href="真实项目实验.py";a.download="project_lab.py";el("extra").append(a);
-  }
-  if(id==="twosum"||id==="binary"){
-    const a=make("a","学完后：下载独立 Python 编程练习和测试");a.href="编程练习.py";a.download="practice.py";el("extra").append(a);
-  }
-  let frames=[],index=0;
-  function paint(){
-    el("prev").disabled=index<=0; el("next").disabled=frames.length===0||index>=frames.length-1;el("end").disabled=el("next").disabled;
-    el("changes").replaceChildren();
-    if(!frames.length){el("trace").textContent="还没运行。可以先猜一下最后会留下哪些数据。";return}
-    const [step,out]=frames[index];el("trace").textContent=(index+1)+"/"+frames.length+" · "+step+"\n"+JSON.stringify(out,null,2);
-    const former=frames[index-1]?.[1], labels={orders:"订单数",stock:"库存",points:"积分",bookings:"预订单",occupied:"已占房晚",status:"状态码",sender:"发送方待办",received:"接收记录",httpRequests:"应用收到的请求",answer:"答案",index:"下标",left:"左边",right:"右边",root:"顶部路标",found:"查到"};
-    if(out&&typeof out==="object"&&!Array.isArray(out))for(const [k,title] of Object.entries(labels)){
-      if(!Object.hasOwn(out,k))continue;
-      const value=JSON.stringify(out[k]);
-      const was=former&&Object.hasOwn(former,k)?JSON.stringify(former[k]):null;
-      const row=make("div");row.className=was!==null&&was!==value?"state changed":"state";
-      row.append(make("strong",title+"："),make("span",was!==null&&was!==value?was+" → "+value:value));
-      el("changes").append(row);
-    }
-    if(index===frames.length-1){
-      completed.add(id);try{localStorage.setItem("learn01-v1",JSON.stringify([...completed]))}catch{}updateProgress();
-    }
-  }
-  el("run").onclick=()=>{frames=run(el("scenario").value);index=0;paint()};
-  el("scenario").onchange=()=>{frames=[];index=0;paint()};
-  el("prev").onclick=()=>{if(index>0)index--;paint()};
-  el("next").onclick=()=>{if(index+1<frames.length)index++;paint()};
-  el("end").onclick=()=>{if(frames.length)index=frames.length-1;paint()};
-  paint();
-  options.forEach((s,j)=>{
-    const row=make("label",undefined);row.className="option";
-    const box=make("input");box.type="checkbox";box.value=String(j);
-    row.append(box,make("span",String.fromCharCode(65+j)+"．"+s));el("options").append(row);
-  });
-  el("check").onclick=()=>{
-    const picked=[...el("options").querySelectorAll(":checked")].map(x=>Number(x.value));
-    const ok=picked.length===correct.length&&picked.every(n=>correct.includes(n));
-    const f=el("feedback");f.replaceChildren(make("p",ok?"选对了。再看看为什么。":"还有区别值得看，可以根据提示重选。"));
-    const ul=make("ul");feedback.forEach((s,j)=>ul.append(make("li",String.fromCharCode(65+j)+" "+(correct.includes(j)?"正确":"不正确")+"："+s)));f.append(ul);
-  };
-  const advance=el("advance");advance.textContent=i+1<L.length?"去下一关":"回第一关";
-  advance.onclick=()=>{location.hash=L[(i+1)%L.length][0];app.scrollIntoView({block:"start"})};
-}
-window.addEventListener("hashchange",showLesson);showLesson();
-</script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>后端从零学｜销售与酒店实战</title>
+  <link rel="stylesheet" href="course.css">
+</head>
+<body><main>
+  <header>
+    <div class="eyebrow">后端从零学 / 业务代码阅读课</div>
+    <h1>销售与酒店实战</h1>
+    <p>先看一笔订单或一次订房。运行现成的函数，每走一步，对照标亮的代码和账本里的变化。</p>
+    <div class="paths"><a href="#sale">销售下单 →</a><a href="#dates">酒店预订 →</a><a href="#transaction">事务入门 →</a></div>
+  </header>
+  <div class="layout">
+    <aside><details id="directory" open><summary>课程目录</summary><nav id="navlist" aria-label="课程目录"></nav></details><p id="progress"></p></aside>
+    <article id="app">
+      <div class="eyebrow" id="label"></div>
+      <h2 id="title"></h2><p class="question" id="scene"></p><p id="term"></p>
+      <div class="boundary" id="limit"></div>
+      <div class="controls">
+        <label for="scenario">改一个输入</label><select id="scenario"></select><button id="run" class="primary">运行代码</button>
+      </div>
+      <p id="watch"></p>
+      <div class="steps"><button id="prev">上一步</button><button id="next">下一步</button><button id="end">看最终结果</button><span id="position"></span></div>
+      <div class="split">
+        <section><h3>完整函数 <small>JavaScript</small></h3><div id="source" tabindex="0" aria-label="完整函数和当前代码行"></div></section>
+        <section><h3>这一步发生了什么</h3><div class="panel" aria-live="polite"><p id="trace"></p><dl id="changes"></dl></div></section>
+      </div>
+      <p class="hint" id="words"></p>
+      <details><summary>本次调用 · 可复制到浏览器控制台运行</summary><p>整段复制执行即可得到返回值。页面只是额外记录中间步骤。</p><pre id="copycode"></pre></details>
+      <details id="evidence"><summary>原项目对照与本机实验</summary><div id="refs"></div></details>
+      <details id="quizbox"><summary>理解检查 · 多选并看解释</summary><fieldset id="quiz"><legend id="prompt"></legend><div id="options"></div></fieldset><button id="check">核对选择</button><div id="feedback" aria-live="polite"></div></details>
+      <details id="interview"><summary>一道面试追问</summary><p><strong id="ask"></strong></p><p id="answer"></p></details>
+      <a id="advance" href="#sale">下一课</a>
+    </article>
+  </div>
+  <noscript>本课单步运行需要启用 JavaScript。本机源码实验可见 <a href="README.md">课程说明</a>。</noscript>
+  <footer><a href="../">订单服务进阶项目</a> · <a href="README.md">复跑说明</a> · <a href="PROJECT_STATUS.md">验收记录</a></footer>
+</main>
+<script src="routes.js"></script><script src="foundations.js"></script><script src="lessons.js"></script>
+<script src="prerequisites.js"></script><script src="player.js"></script>
+</body></html>
