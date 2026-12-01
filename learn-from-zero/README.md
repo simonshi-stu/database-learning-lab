@@ -69,3 +69,5 @@ node learn-from-zero/check-browser.cjs https://simonshi-stu.github.io/database-l
 ```
 
 **实测摘要：** 销售 5 个真实路径、酒店 4 个真实路径、旧 SQLite 教学实验均通过；16 课的 36 组输入产生 186 个回放步骤，去除教学观察代码后返回值一致。1280px 和 390px 本地均逐步验收通过，包括刷新、回退、进度恢复、4 个下载。详情见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。未测真实手机、跨设备同步、生产服务和生产流量。下一阶段：给入门条件扣减与房晚唯一约束配专门的 SQL 阅读练习，继续沿用真实数据库验收。
+
+**线上复验（2026-12-02）：** 课程版本 `2e493c024521625ed10e1cc67612f1b703013898` 已从原 `gh-pages` 部署。[销售课](https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/#sale)、[酒店拒绝与回滚课](https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/#nights) 和其余课程已在原 Pages 入口通过相同的双视口回归。

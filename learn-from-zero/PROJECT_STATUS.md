@@ -19,6 +19,8 @@
 
 **本地页面验收：** Chromium 1280×900 和 390×844 各跑完 16 课、36 个场景、186 步。逐步核对标亮行号、语句、中文说明、表变化和代码框内可见性。两个视口均通过单步前进/后退、改输入清空、刷新、浏览器回退、旧进度续读、不重复计数、多选错答/正答和 4 个脚本下载内容比对。修复了 390px 展开源码说明时长提交号撑宽页面的问题。
 
+**线上复验：** 课程提交 [`2e493c024521625ed10e1cc67612f1b703013898`](https://github.com/simonshi-stu/database-learning-lab/commit/2e493c024521625ed10e1cc67612f1b703013898) 的 [Pages 构建与部署](https://github.com/simonshi-stu/database-learning-lab/actions/runs/46710268376) 成功。在[原课程入口](https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/)重新运行浏览器验收，两种视口均通过全部 36 个场景、186 步及恢复/下载检查。另取站点根入口、课程 HTML、播放器、CSS 及两份说明文档，均为 HTTP 200 且响应字节与此次 Git 提交一致。本段是部署验证后的文档补记。
+
 ## 复跑
 
 从课程仓库根目录，设置本机 Playwright 模块/浏览器路径和临时目录；完整安装、固定提交和环境变量见 [README 的复跑说明](README.md#本机复跑)。已测 Python 3.10.4、Node 24.18、Playwright 1.63。
