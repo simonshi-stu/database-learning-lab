@@ -1,7 +1,7 @@
 "use strict";
-const models = {...routes, ...foundations, ...prerequisites};
-const order = ["sale","conflict","dates","rooms","nights","transaction","outbox","ok","created","tcp","udp","index","tree","array","twosum","binary"];
-const catalog = [...lessons, ...prerequisiteLessons];
+const models = {...routes, ...foundations, ...prerequisites, ...systems};
+const order = ["sale","conflict","dates","rooms","nights","transaction","outbox","ok","created","tcp","udp","handshake","window","https","index","tree","list","stack","hash","array","twosum","binary","process","lock","paging","deadlock"];
+const catalog = [...lessons, ...prerequisiteLessons, ...systemLessons];
 const byId = new Map(catalog.map(lesson => [lesson.id, lesson]));
 const el = id => document.getElementById(id);
 const node = (tag, text) => Object.assign(document.createElement(tag), {textContent:text});

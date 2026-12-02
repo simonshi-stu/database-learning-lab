@@ -51,7 +51,7 @@ code,kbd{font-family:var(--mono);font-size:.86em}
 ::selection{background:rgba(26,144,255,.35)}
 
 /* 顶栏：高度、内边距、链接样式同 LeetCode */
-.navbar{height:var(--nav-h);display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.navbar{height:var(--nav-h);flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 .navbar::-webkit-scrollbar{display:none}
 .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;margin-right:14px}
 .brand svg{flex:0 0 auto}
@@ -82,13 +82,15 @@ body.app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
 aside,#app{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:auto;scrollbar-width:thin}
 #app{margin:0;padding:0;max-width:none}
 aside{display:flex;flex-direction:column}
-aside details{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+aside details{display:grid;grid-template-rows:auto minmax(0,1fr);flex:1 1 auto;min-height:0}
 aside summary{flex:0 0 auto;height:var(--tab-h);display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;background:var(--card-2);border-bottom:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;font-size:14px;font-weight:600;color:var(--ink);list-style:none}
 aside summary::-webkit-details-marker{display:none}
 aside summary::before{content:"▾";color:var(--ink-3);font-size:12px}
 aside details:not([open]) summary::before{content:"▸"}
 aside summary:hover{color:var(--ink)}
-nav{flex:1 1 auto;overflow:auto;padding:6px 8px}
+aside details:not([open]) .side-body{display:none}
+.side-body{display:flex;flex-direction:column;height:100%;min-height:0}
+nav{flex:1 1 auto;min-height:0;overflow:auto;padding:6px 8px}
 nav section+section{margin-top:10px}nav strong{display:block;margin:6px 8px 4px;font-size:12px;line-height:16px;color:var(--ink-3);font-weight:600}
 nav a{display:flex;align-items:center;gap:8px;border-radius:var(--radius-sm);padding:5px 8px;text-decoration:none;color:var(--ink-2);font-size:14px;line-height:1.4}
 nav a:hover{background:var(--card-2);color:var(--ink)}nav a[aria-current="page"]{background:var(--card-2);color:var(--ink);font-weight:600}
@@ -245,7 +247,7 @@ details.plain p{color:var(--ink-3);font-size:13px;margin:6px 0}#copycode{border-
   .navbar{height:auto;flex-wrap:wrap;white-space:normal;padding:6px 10px;row-gap:4px}
   .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
   aside,#app{overflow:visible}
-  aside details{display:block}
+  aside details{display:block}.side-body{display:block;height:auto}
   nav{max-height:60vh}
   #navlist{columns:2;column-gap:14px}#navlist section{break-inside:avoid}
   .lesson-head{padding:16px 16px 0}.tabpanel{padding:16px 16px 20px}

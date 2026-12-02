@@ -9,7 +9,8 @@ const vm = require('node:vm');
 
 const pilotIds = ['transaction', 'conflict'];
 const allIds = [...pilotIds, 'sale', 'dates', 'rooms', 'nights', 'outbox', 'ok',
-  'created', 'tcp', 'udp', 'index', 'tree', 'array', 'twosum', 'binary'];
+  'created', 'tcp', 'udp', 'handshake', 'window', 'https', 'index', 'tree', 'list', 'stack', 'hash',
+  'array', 'twosum', 'binary', 'process', 'lock', 'paging', 'deadlock'];
 
 function checkListing(fn, listing) {
   const source = fn.toString();
@@ -67,10 +68,10 @@ async function main() {
     'Usage: node learn-from-zero/check-paths.cjs [--pilots]');
   let frames = [];
   const context = vm.createContext({ structuredClone, record(tag) { frames.push(tag); } });
-  for (const filename of ['routes.js', 'foundations.js', 'prerequisites.js', 'reader.js']) {
+  for (const filename of ['routes.js', 'foundations.js', 'prerequisites.js', 'systems.js', 'reader.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, filename), 'utf8'), context, { filename });
   }
-  const models = vm.runInContext('({...routes, ...foundations, ...prerequisites})', context);
+  const models = vm.runInContext('({...routes, ...foundations, ...prerequisites, ...systems})', context);
   const listing = vm.runInContext('listing', context);
   for (const id of options.length ? pilotIds : allIds) assert.ok(models[id], `missing lesson: ${id}`);
   const ids = options.length ? pilotIds : Object.keys(models);

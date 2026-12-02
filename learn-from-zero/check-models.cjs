@@ -7,10 +7,10 @@ const observed = [];
 const context = vm.createContext({structuredClone, record(tag, note, state) {
   observed.push({tag, note, state:structuredClone(state)});
 }});
-for (const file of ["routes","foundations","prerequisites","lessons"]) {
+for (const file of ["routes","foundations","prerequisites","systems","lessons"]) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, file+".js"),"utf8"),context,{filename:file+".js"});
 }
-const models = vm.runInContext("({...routes,...foundations,...prerequisites})",context);
+const models = vm.runInContext("({...routes,...foundations,...prerequisites,...systems})",context);
 const plain = value => JSON.parse(JSON.stringify(value));
 let cases = 0, frames = 0;
 for (const [id, {fn, inputs}] of Object.entries(models)) {
@@ -53,4 +53,18 @@ assert.deepEqual([run("tree",0),run("tree",1)],[[30],[20,30]]);
 assert.deepEqual([run("array",0),run("array",1),run("array",2)],["301","408",null]);
 assert.deepEqual(run("twosum",1),[0,1]);assert.deepEqual(plain(models.twosum.fn([3],6)),[]);
 assert.deepEqual([run("binary",0),run("binary",1),models.binary.fn([],40)],[3,-1,-1]);
+assert.deepEqual(run("handshake",0),{客户端:"ESTABLISHED",服务端:"ESTABLISHED",SYNACK发送次数:2});
+assert.equal(run("handshake",1).SYNACK发送次数,1);
+assert.deepEqual([run("window",0),run("window",1),run("window",2)],
+  [{已确认:4,接收缓存:4,窗口:0,零窗口次数:1},{已确认:6,接收缓存:3,窗口:1,零窗口次数:0},{已确认:6,接收缓存:2,窗口:2,零窗口次数:0}]);
+assert.equal(run("https",0).明文在线上可见,true);assert.equal(run("https",1).明文在线上可见,false);
+assert.equal(run("https",2).ok,false);
+assert.deepEqual([run("list",0),run("list",1),run("list",2)],[[3,2,1],[7],[]]);
+assert.deepEqual([run("stack",0).ok,run("stack",1),run("stack",2)],[true,{ok:false,位置:2,原因:"括号不匹配"},{ok:false,位置:0,原因:"左括号多了"}]);
+assert.deepEqual([run("hash",0),run("hash",1),run("hash",2)],
+  [{容量:4,元素数:4,各桶长度:[0,4,0,0],扩容次数:0},{容量:8,元素数:4,各桶长度:[0,2,0,0,0,2,0,0],扩容次数:1},{容量:8,元素数:4,各桶长度:[0,1,1,1,1,0,0,0],扩容次数:1}]);
+assert.deepEqual([run("process",0),run("process",1)],[{切换次数:2,剩余:["A:0","B:0"]},{切换次数:2,剩余:["A:0","B:0"]}]);
+assert.deepEqual([run("lock",0),run("lock",1)],[{余额:150,丢失:50},{余额:200,丢失:0}]);
+assert.deepEqual([run("paging",0),run("paging",1),run("paging",2)],[{物理地址:20692,缺页次数:0},{物理地址:37076,缺页次数:1},{物理地址:8192,缺页次数:0}]);
+assert.deepEqual([run("deadlock",0),run("deadlock",1)],[{死锁:true},{死锁:false}]);
 console.log(`${Object.keys(models).length} lessons, ${cases} inputs, ${frames} observed steps; standalone results and boundary checks passed.`);

@@ -19,11 +19,11 @@ function lessonFixtures(pilotsOnly) {
       frames.push(structuredClone({ tag, explanation, state, writes }));
     }
   });
-  for (const filename of ['routes.js', 'foundations.js', 'lessons.js', 'prerequisites.js']) {
+  for (const filename of ['routes.js', 'foundations.js', 'lessons.js', 'prerequisites.js', 'systems.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, filename), 'utf8'), ctx, { filename });
   }
-  const routes = vm.runInContext('({...routes, ...foundations, ...prerequisites})', ctx);
-  const lessons = vm.runInContext('[...lessons, ...prerequisiteLessons]', ctx);
+  const routes = vm.runInContext('({...routes, ...foundations, ...prerequisites, ...systems})', ctx);
+  const lessons = vm.runInContext('[...lessons, ...prerequisiteLessons, ...systemLessons]', ctx);
   // Lesson text is the oracle for the quiz, interview and digest tabs.
   const metas = new Map(lessons.map(({ quizzes, interviews, deep, ...lesson }) => {
     assert.equal(quizzes.length, 3, `${lesson.id}: three comprehension checks`);
@@ -69,8 +69,8 @@ function lessonFixtures(pilotsOnly) {
     });
     fixtures.set(id, { id, title, cases, ...metas.get(id) });
   }
-  assert.equal(fixtures.size, 16);
-  if (!pilotsOnly) assert.equal([...fixtures.values()].reduce((total, lesson) => total + lesson.cases.length, 0), 36);
+  assert.equal(fixtures.size, 26);
+  if (!pilotsOnly) assert.equal([...fixtures.values()].reduce((total, lesson) => total + lesson.cases.length, 0), 62);
   for (const [id, counts] of [['transaction', [9, 5, 7]], ['conflict', [5, 5]]]) {
     assert.deepEqual(Array.from(fixtures.get(id).cases, item => item.frames.length), counts, `${id}: pilot lengths`);
   }
@@ -614,14 +614,42 @@ async function checkViewport(browser, base, width, fixtures, options) {
     await page.locator('[data-theme-toggle]').click();
     assert.equal(await page.evaluate(() => localStorage.getItem('learn01-theme')), options.dark ? 'dark' : 'light', `${width}px: stored theme`);
     const progress = page.locator('#progress');
-    assert.equal(await progress.innerText(), '已看完：2 / 16 课', 'old completed pilots');
+    assert.equal(await progress.innerText(), '已看完：2 / 26 课', 'old completed pilots');
+    // With more lessons than fit, the directory scrolls inside its own box instead of painting over the progress line.
+    const measureSidebar = () => page.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const aside = document.querySelector('aside');
+      return { header: box('header').height, navBottom: box('nav').bottom, progressTop: box('#progress').top,
+        pageScroll: document.documentElement.scrollHeight - innerHeight, asideScroll: aside.scrollHeight - aside.clientHeight };
+    });
+    const checkSidebar = async (state, width) => {
+      const sidebar = await measureSidebar();
+      assert.ok(sidebar.navBottom <= sidebar.progressTop + 1, `${width}px ${state}: directory overlaps the progress line by ${sidebar.navBottom - sidebar.progressTop}px`);
+      return sidebar;
+    };
+    const setDirectory = open => page.locator('#directory').evaluate((d, value) => { d.open = value; }, open);
+    await setDirectory(false);
+    await checkSidebar('collapsed', width);
+    await setDirectory(true);
+    let sidebar = await checkSidebar('open', width);
+    if (width > 800) {
+      assert.equal(sidebar.header, 48, `${width}px: navbar keeps its height`);
+      assert.equal(sidebar.pageScroll, 0, `${width}px: sidebar does not push the page`);
+      assert.equal(sidebar.asideScroll, 0, `${width}px: sidebar fits without scrolling`);
+    }
+    await page.locator('#directory summary').click();
+    assert.equal(await page.locator('#directory').evaluate(d => d.open), false, `${width}px: summary collapses the directory`);
+    await checkSidebar('collapsed by click', width);
+    await page.locator('#directory summary').click();
+    assert.equal(await page.locator('#directory').evaluate(d => d.open), true, `${width}px: summary reopens the directory`);
+    if (mobile) await setDirectory(false);
     assert.deepEqual((await snapshot(page)).active, [], 'no highlight before first run');
     const hrefs = await page.locator('#navlist a').evaluateAll(links => links.map(a => a.getAttribute('href')));
     assert.deepEqual(hrefs.sort(), [...fixtures.keys()].map(id => '#' + id).sort(), 'existing lesson hash links');
     await checkOldBookmarks(page, fixtures);
     for (const id of pilots) {
       await checkResume(page, fixtures, id);
-      assert.equal(await progress.innerText(), '已看完：2 / 16 课', `replaying completed #${id} counts only once`);
+      assert.equal(await progress.innerText(), '已看完：2 / 26 课', `replaying completed #${id} counts only once`);
     }
     if (!options.pilots) await checkResume(page, fixtures, 'sale');
     const selected = options.pilots ? pilots.map(id => fixtures.get(id)) : [...fixtures.values()];
@@ -670,8 +698,8 @@ async function checkViewport(browser, base, width, fixtures, options) {
       }
       assert.deepEqual(errors, [], 'browser errors');
     }
-    assert.equal(cases, options.pilots ? 5 : 36);
-    const complete = `已看完：${selected.length} / 16 课`;
+    assert.equal(cases, options.pilots ? 5 : 62);
+    const complete = `已看完：${selected.length} / ${fixtures.size} 课`;
     assert.equal(await progress.innerText(), complete);
     await page.reload();
     assert.equal(await progress.innerText(), complete, 'completion persists');
