@@ -2,25 +2,40 @@
 <html lang="zh-CN"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>在线实验台 · 后端从零学</title><link rel="stylesheet" href="course.css">
+  <script>try{var t=localStorage.getItem("learn01-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <style>
-    main{max-width:960px}.lab-head{padding-bottom:8px}.lab-controls,.transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0}
+    .lab-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:10px}
+    .lab-controls,.transport{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0}
     .lab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;margin-top:14px}
-    #rail{margin:0;padding:0;list-style:none}#rail button{width:100%;text-align:left;font-size:.93rem;margin-bottom:4px;padding:5px 9px}
-    #rail [aria-current=step]{border-color:var(--green);background:#ddf1eb;font-weight:700}
-    .lab-grid section,.panel{min-width:0}.panel pre{max-width:100%;overflow-x:auto;background:white;padding:6px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
-    #values{margin:10px 0}#values dd{overflow-wrap:anywhere}#values dd small{font-size:.82em;color:#52666b;margin-right:.65em}#mode{font-weight:700;color:var(--green)}
-    #phase{color:#075b4f;font-weight:700}#error:not(:empty){color:#852b20;background:#fff1e9;padding:8px}
+    #rail{margin:0;padding:0;list-style:none}#rail button{width:100%;text-align:left;font-size:14px;font-weight:400;margin-bottom:4px;padding:5px 9px;border-color:transparent;background:none}
+    #rail button:hover{background:var(--card-2)}
+    #rail [aria-current=step]{border-color:var(--green);background:var(--green-soft);color:var(--green-ink);font-weight:600}
+    .lab-grid section,.panel{min-width:0}.panel pre{max-width:100%;overflow-x:auto;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);padding:6px 9px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 var(--mono)}
+    #values{margin:10px 0}#values dd{overflow-wrap:anywhere}#values dd small{font-size:.82em;color:var(--ink-3);margin-right:.65em}#mode{font-weight:600;color:var(--green-ink)}
+    #phase{color:var(--amber);font-weight:600}#error:not(:empty){color:var(--red);background:var(--red-soft);padding:8px;border-radius:var(--radius)}
     #flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:8px 0;padding:0;list-style:none}
-    #flow li{font-size:.85rem;color:#47616a;display:flex;align-items:center;gap:4px}#flow li+li::before{content:"→";color:#56736b}
-    #flow span{padding:2px 7px;border-radius:4px;background:#eef3f4}#flow [aria-current=step] span{background:#06655e;color:white;font-weight:700}
+    #flow li{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:4px}#flow li+li::before{content:"→";color:var(--ink-3)}
+    #flow span{padding:2px 8px;border-radius:9999px;background:var(--card-2)}#flow [aria-current=step] span{background:var(--amber-soft);color:var(--amber);font-weight:600}
     @media(prefers-reduced-motion:no-preference){#flow [aria-current=step] span{animation:arrive .28s ease-out}@keyframes arrive{from{transform:translateY(-3px)}to{transform:none}}}
-    #labTitle{font-size:1.35rem}#action{min-width:8em}
+    #labTitle{font-size:22px;line-height:32px;margin-bottom:4px}#action{min-width:8em}
     @media(max-width:640px){.lab-grid{grid-template-columns:minmax(0,1fr);gap:8px}.focus-panel{grid-row:1}
       #rail{display:flex;gap:5px;overflow-x:auto;padding:2px}#rail li{flex:0 0 auto}#rail button{max-width:13em}}
   </style>
-</head><body><main>
-  <header class="lab-head"><a id="back" href="index.html">← 返回课程</a><h1>在线实验台</h1>
-    <p>不用下载。选一个场景，逐步看请求、写入和最终留下的数据。</p></header>
+</head><body>
+  <header class="navbar">
+    <a class="brand" href="index.html" aria-label="后端从零学 首页">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="#ffa116"/><path d="M9 6.5 5.5 11 9 15.5M13 6.5 16.5 11 13 15.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      后端从零学<span>销售与酒店实战</span>
+    </a>
+    <a class="nav-link" id="back" href="index.html">← 返回课程</a>
+    <span class="nav-spacer"></span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深色模式" aria-pressed="false">
+      <svg class="sun" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg>
+      <svg class="moon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg>
+    </button>
+  </header>
+  <main>
+  <header class="lab-head"><h1>在线实验台</h1><p>不用下载。选一个场景，逐步看请求、写入和最终留下的数据。</p></header>
   <article>
     <div class="lab-controls"><label for="case">实验场景</label><select id="case"></select><button id="action" class="primary">开始</button></div>
     <h2 id="labTitle"></h2><p id="mode"></p><p id="boundary"></p><p id="error" role="alert"></p>
@@ -34,7 +49,7 @@
     <noscript>实验台需要开启 JavaScript；也可使用课程里的本机实验脚本。</noscript>
   </article>
   <footer><a href="evidence/online-sql-rollback.gif">只看动图：从扣库存到整笔回滚</a> · <a href="README.md">复跑说明与数据来源</a></footer>
-</main>
+  </main>
 <script src="replays/sales.js"></script><script src="replays/hotel.js"></script>
-<script src="vendor/sqljs/sql-wasm.js"></script><script src="live-sql.js"></script><script src="lab-player.js"></script>
+<script src="vendor/sqljs/sql-wasm.js"></script><script src="live-sql.js"></script><script src="lab-player.js"></script><script src="theme.js"></script>
 </body></html>

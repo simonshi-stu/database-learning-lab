@@ -9,11 +9,16 @@ function listing(fnOrString) {
   });
 }
 
-function highlightCode(text) {
+function highlightCode(text, lang = "js") {
   const result = document.createDocumentFragment();
-  const tokens = /(\/\/.*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b(?:function|const|let|new|if|else|return|while|for|of|continue|true|false|null|undefined)\b)|(\b\d+\b)|(!==|===|<=|>=|=>|\+=|-=|\+\+|&&|\|\||[<>=!])/g;
+  const py = lang === "py";
+  const words = py ? "def|with|as|raise|if|elif|else|return|for|in|not|and|or|None|True|False|import|from|class|try|except|yield|is|while|lambda"
+    : "function|const|let|new|if|else|return|while|for|of|continue|true|false|null|undefined";
+  const ops = py ? "!=|==|<=|>=|\\+=|-=|\\+\\+|//|and|or|not|in|is|[<>=!]" : "!==|===|<=|>=|=>|\\+=|-=|\\+\\+|&&|\\|\\||[<>=!]";
+  const comment = py ? "#.*" : "//.*";
+  const pattern = new RegExp(`(${comment})|("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')|(\\b(?:${words})\\b)|(\\b\\d+\\b)|(${ops})`, "g");
   let end = 0;
-  for (const m of text.matchAll(tokens)) {
+  for (const m of text.matchAll(pattern)) {
     result.append(text.slice(end, m.index));
     const span = document.createElement("span");
     span.className = "tok-" + ["comment","string","keyword","number","operator"][m.slice(1).findIndex(Boolean)];

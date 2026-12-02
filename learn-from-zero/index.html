@@ -5,46 +5,84 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>后端从零学｜销售与酒店实战</title>
   <link rel="stylesheet" href="course.css">
+  <script>try{var t=localStorage.getItem("learn01-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 </head>
-<body><main>
-  <header>
-    <div class="eyebrow">后端从零学 / 业务代码阅读课</div>
-    <h1>销售与酒店实战</h1>
-    <p>先看一笔订单或一次订房。运行现成的函数，每走一步，对照标亮的代码和账本里的变化。</p>
-    <div class="paths"><a href="#sale">销售下单 →</a><a href="#dates">酒店预订 →</a><a href="#transaction">事务入门 →</a><a href="lab.html">在线实验台 →</a></div>
+<body class="app">
+  <header class="navbar">
+    <a class="brand" href="#transaction" aria-label="后端从零学 首页">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="#ffa116"/><path d="M9 6.5 5.5 11 9 15.5M13 6.5 16.5 11 13 15.5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      后端从零学<span>销售与酒店实战</span>
+    </a>
+    <a class="nav-link" href="#sale">销售下单</a>
+    <a class="nav-link" href="#dates">酒店预订</a>
+    <a class="nav-link" href="#transaction">事务入门</a>
+    <a class="nav-link" href="lab.html">在线实验台</a>
+    <span class="nav-spacer"></span>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深色模式" aria-pressed="false">
+      <svg class="sun" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></svg>
+      <svg class="moon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg>
+    </button>
   </header>
   <div class="layout">
-    <aside><details id="directory" open><summary>课程目录</summary><nav id="navlist" aria-label="课程目录"></nav></details><p id="progress"></p></aside>
-    <article id="app">
-      <div class="eyebrow" id="label"></div>
-      <h2 id="title"></h2><p class="question" id="scene"></p><p id="term"></p>
-      <div class="boundary" id="limit"></div>
-      <div class="controls">
-        <label for="scenario">改一个输入</label><select id="scenario"></select><button id="run" class="primary">运行代码</button>
+    <aside>
+      <details id="directory" open><summary>课程目录</summary><nav id="navlist" aria-label="课程目录"></nav></details>
+      <p id="progress"></p>
+      <footer><a href="../">订单服务进阶项目</a> · <a href="README.md">复跑说明</a> · <a href="PROJECT_STATUS.md">验收记录</a></footer>
+    </aside>
+    <main id="app">
+      <div class="tabs" role="tablist" aria-label="课程内容">
+        <button class="tab" role="tab" id="tab-run" aria-controls="panel-run" data-tab="run">单步运行</button>
+        <button class="tab" role="tab" id="tab-quiz" aria-controls="panel-quiz" data-tab="quiz">理解检查</button>
+        <button class="tab" role="tab" id="tab-ask" aria-controls="panel-ask" data-tab="ask">面试追问</button>
+        <button class="tab" role="tab" id="tab-deep" aria-controls="panel-deep" data-tab="deep">对照与延伸</button>
       </div>
-      <p id="watch"></p>
-      <div class="example"><strong>本次调用</strong><code id="sampleCall"></code><button id="copy">复制完整示例</button><span id="copyStatus" role="status"></span></div>
-      <div class="steps"><button id="prev">上一步</button><button id="next">下一步</button><button id="end">看最终结果</button></div>
-      <div class="split">
-        <details id="sourceWrap" open><summary>完整教学函数 <small>JavaScript</small></summary><div id="source" tabindex="0" aria-label="完整函数和当前代码行"></div></details>
-        <section class="current"><h3>这一步发生了什么</h3><div class="panel" aria-live="polite">
-          <p class="where"><span id="position"></span><span id="divider"></span><span id="lineNumber"></span> <small id="frameKind"></small></p>
-          <pre id="snippet" tabindex="0" aria-label="当前执行语句"></pre>
-          <p id="trace"></p><p id="effect"></p><dl id="changes"></dl>
-        </div></section>
-      </div>
-      <p class="hint" id="words"></p>
-      <p id="onlineLab" hidden></p>
-      <details><summary>查看纯文本 · 函数和调用</summary><p>复制整段即可在浏览器控制台运行，不需要页面里的播放器。</p><pre id="copycode" tabindex="0"></pre></details>
-      <details id="evidence"><summary>原项目对照、在线回放与本机实验</summary><div id="refs"></div></details>
-      <details id="quizbox"><summary>理解检查 · 多选并看解释</summary><fieldset id="quiz"><legend id="prompt"></legend><div id="options"></div></fieldset><button id="check">核对选择</button><div id="feedback" aria-live="polite"></div></details>
-      <details id="interview"><summary>一道面试追问</summary><p><strong id="ask"></strong></p><p id="answer"></p></details>
-      <a id="advance" href="#sale">下一课</a>
-    </article>
+      <header class="lesson-head">
+        <span class="eyebrow" id="label"></span>
+        <h2 id="title"></h2>
+        <div class="meta-row" id="chips"></div>
+        <p class="lead" id="scene"></p>
+        <div class="concept"><b>核心概念</b><span id="term"></span></div>
+        <p class="boundary" id="limit"></p>
+      </header>
+
+      <section class="tabpanel" id="panel-run" role="tabpanel" aria-labelledby="tab-run">
+        <p class="section-note" id="watch"></p>
+        <div class="controls">
+          <label for="scenario">改一个输入</label><select id="scenario"></select><button id="run" class="primary">运行代码</button>
+        </div>
+        <div class="example"><strong>输入：</strong><code id="sampleCall"></code><button id="copy">复制完整示例</button><span id="copyStatus" role="status"></span></div>
+        <div class="steps"><button id="prev">上一步</button><button id="next">下一步</button><button id="end">看最终结果</button></div>
+        <div class="split">
+          <details id="sourceWrap" open><summary>完整教学函数 <small>JavaScript</small></summary><div id="source" tabindex="0" aria-label="完整函数和当前代码行"></div></details>
+          <section class="current"><h3>这一步发生了什么</h3><div class="panel" aria-live="polite">
+            <p class="where"><span id="position"></span><span id="divider"></span><span id="lineNumber"></span> <small id="frameKind"></small></p>
+            <pre id="snippet" tabindex="0" aria-label="当前执行语句"></pre>
+            <p id="trace"></p><p id="effect"></p><dl id="changes"></dl>
+          </div></section>
+        </div>
+        <p class="hint" id="words"></p>
+        <p class="online-lab" id="onlineLab" hidden></p>
+        <details class="plain"><summary>查看纯文本 · 函数和调用</summary><p>复制整段即可在浏览器控制台运行，不需要页面里的播放器。</p><pre id="copycode" tabindex="0"></pre></details>
+      </section>
+
+      <section class="tabpanel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <p class="section-note">多选题：每个选项都要判断对错。选好后点「核对」，每个选项后面会给出理由。</p>
+        <div class="quiz-list" id="quizzes"></div>
+      </section>
+
+      <section class="tabpanel" id="panel-ask" role="tabpanel" aria-labelledby="tab-ask" hidden>
+        <p class="section-note">像面试一样先自己说一遍，再展开参考回答对照。参考回答给出要点，不是唯一说法。</p>
+        <div class="iv-list" id="interviews"></div>
+      </section>
+
+      <section class="tabpanel" id="panel-deep" role="tabpanel" aria-labelledby="tab-deep" hidden>
+        <div class="digest" id="digest"></div>
+      </section>
+
+      <div class="advance-row"><a id="advance" href="#sale">下一课 →</a></div>
+    </main>
   </div>
   <noscript>本课单步运行需要启用 JavaScript。本机源码实验可见 <a href="README.md">课程说明</a>。</noscript>
-  <footer><a href="../">订单服务进阶项目</a> · <a href="README.md">复跑说明</a> · <a href="PROJECT_STATUS.md">验收记录</a></footer>
-</main>
 <script src="routes.js"></script><script src="foundations.js"></script><script src="lessons.js"></script>
-<script src="prerequisites.js"></script><script src="reader.js"></script><script src="player.js"></script>
+<script src="prerequisites.js"></script><script src="reader.js"></script><script src="player.js"></script><script src="theme.js"></script>
 </body></html>

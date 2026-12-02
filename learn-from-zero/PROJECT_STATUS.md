@@ -1,6 +1,33 @@
 # 后端从零学｜验收与交接
 
-## 当前轮次：原项目回放与在线实验
+## 当前轮次：对标 LeetCode 的配色与布局
+
+基线 `38cf34e`（`origin/gh-pages`，Pages 已部署）。本轮只改 `learn-from-zero/` 的样式与页面骨架：`course.css`、`index.html`、`lab.html`、新增 `theme.js`，`player.js` 只改了一处（窄屏默认收起目录）。课程 ID、输入、帧、存储键、下载地址、`lab.html` 与标签页内容全部不动。本轮改动（连同上一轮的标签页内容）**尚未提交，也未部署**。
+
+- **布局**：照 LeetCode 题目页——顶部 48px 导航条（橙色标 + 课程名 + 快捷入口 + 深浅色按钮），下方 10px 间距的左右两栏：左侧 260px 课程目录，右侧题目区先放 36px 标签栏，再是课号、标题、标签、题面、核心概念卡和标签内容。窄于 800px 时目录叠到上方且默认收起，页面整体滚动。
+- **配色**：浅色和深色两套令牌，深色值取自在已登录 Chrome 里实测的 LeetCode 深色模式（底色 `#1a1a1a` / 面板 `#262626` / 文字 `#f5f5f5`，难度色 绿 `#28c244`、橙 `#ffa116`、蓝 `#1a90ff`、青 `#00b8a3`、黄 `#ffc01e`、红 `#ff375f`）。默认跟随系统，点按钮切换后记在 `learn01-theme`，`<head>` 里的小脚本在首帧前套用，避免闪白。代码区用 LeetCode 的 Menlo/Consolas 与 VS Code 配色。
+- **验收脚本**：`check-browser.cjs` 新增 `--dark`，并核对导航条按钮切换深浅色、刷新后保持、`localStorage` 取值。
+
+**本轮验收中修掉的问题：** 390px 下题目区继承了 `main` 的内外边距导致横向溢出 28px；当前行箭头 ➜ 在等宽字体里没有字形，改为单独指定符号字体；窄屏下目录在弹性布局里塌成 0 高度。
+
+**本地实测（2026-12-02）：** `check-browser.cjs` 在 1280×900 和 390×844 各以浅色与 `--dark` 跑完 16 课（四组全部通过）：36 次真实剪贴板执行 218 帧，逐课核对四个标签页、深浅色切换与保持、旧进度/书签/刷新/前进后退恢复、4 个下载逐字节比对。`check-lab.cjs` 两种视口各 18 场景 114 步通过。1280 与 390、浅色与深色的截图逐张看过，均无浏览器报错、无横向溢出。[三张验收截图](evidence/transaction-rollback.png)已按新样式重拍。未测真实手机、Safari、Firefox。
+
+## 上一轮：标签页课程页、理解检查与面试追问
+
+基线 `38cf34e`（`origin/gh-pages`，Pages 已部署）。本轮只改 `learn-from-zero/`：16 个课程 ID、36 个输入、218 帧、`learn01-v1` / `learn01-reader-v2` 存储键、四个下载地址和 [lab.html](lab.html) 全部保留。
+
+- **页面结构**：每课四个标签页——「单步运行」「理解检查」「面试追问」「原项目对照」（基础课为「延伸阅读」）。原来折叠的「查看纯文本 · 函数和调用」与「原项目对照、在线回放与本机实验」分别拆进运行页底部和第四个标签页，不再要求学生去读原项目源码。
+- **理解检查**：每课 3 题，每题 3 个选项。点「核对选择」后逐项给出解释，正确项、错选项、漏选项分别标色；改动任一选择即清空结论。
+- **面试追问**：每课 3 题，参考回答默认收起（「先自己想 · 展开参考回答」），多数带一条追问。
+- **原项目对照**：对照表（看哪里 / 教学模型 / 真实系统）、一段来自固定提交的真实 Python 片段、常见误区、「继续动手」实验卡片与「下载到本机运行」，源码定位收在页尾。基础课用「延伸阅读」替代对照表，没有伪造的项目代码。
+- **样式**：`course.css` 全部重写（字体层级、卡片、徽标、表格、移动端断点），`lab.html` 共用同一份样式。`reader.js` 的语法高亮新增 Python 模式。
+- **验收脚本**：`check-browser.cjs` 改为按标签页检查，内容数据直接作为对照标准；每张实验卡片都会在 `lab.html` 真正打开并核对场景与返回链接。
+
+**本轮验收中修掉的问题：** 对照页实验链接漏了 `?from=`，返回课程时会退回默认课；运行页的「在浏览器里看真实结果」曾改成固定指向第一个实验，已恢复为按当前场景跳转；参考回答按钮初始缺少 `aria-expanded` / `aria-controls`；事务课有真实片段却没有「源码定位」；390px 下对照表撑宽页面。
+
+**本地实测（2026-12-02）：** `check-models.cjs` 16 课 36 输入 218 步、`check-paths.cjs` 通过。`check-browser.cjs` 在 1280×900 和 390×844 各跑完 16 课：每课核对四个标签页、3 道理解检查（错选得「还有 N 处不对」、正选得「全部正确 ✓」、改选后清空）、3 张面试卡（问题、答案、追问、展开/收起）、对照表逐格等于内容、代码窗口文本等于片段且链接指向同仓库同一完整提交的文件、误区与延伸条数、每张实验卡片在 `lab.html` 打开到对应场景且能返回本课、4 个下载逐字节比对；36 次真实剪贴板执行 218 帧，旧进度、旧书签、刷新和前进/后退恢复通过。`check-lab.cjs` 两种视口各 18 场景 114 步通过。[三张验收截图](evidence/transaction-rollback.png)已用新样式重拍。未测真实手机、Safari、Firefox。
+
+## 更早：原项目回放与在线实验
 
 基线 `cc16b75233e64dbe4a4ad170879f5767d4aaa284`。新增 [在线实验台](lab.html)、[回滚动图](evidence/online-sql-rollback.gif)，保留阅读器和 Python 下载。网页不部署业务 API。
 
@@ -8,7 +35,7 @@
 - 7 个销售、4 个酒店原项目场景从固定版本实跑导出。用原有命令运行 `sales_source_lab.py` 或 `hotel_source_lab.py`，在结尾加上 `--export learn-from-zero/replays/sales.js` 或 `--export learn-from-zero/replays/hotel.js` 可更新数据。并发赢家可能随运行变化。
 - 本地 Chromium 1280px 和 390px 各验证 18 个场景、114 步。`node learn-from-zero/check-lab.cjs <课程目录网址>` 可检查流程、重跑、自动播放、返回课文及引擎加载失败的处理。390px 为模拟视口；未测真实手机、Safari 和 Firefox。
 
-## 上一轮：读一行，走一步
+## 更早：读一行，走一步
 
 从干净工作树核对并抓取远端 `gh-pages`，在 `3d282aba4a6db24436b071014ce2d344e0c7f306` 上新建 `course/step-reader-v3`。`2882811` 是更早的交接基线。本轮只改 `learn-from-zero/`；保留 16 个已有 ID、所有场景、理解检查、下载地址和 `learn01-v1`。
 
@@ -60,6 +87,7 @@ py -3 -B learn-from-zero/真实项目实验.py
 py -3 -B -m http.server 18763 --bind 127.0.0.1
 # With Playwright available, in another terminal:
 node learn-from-zero/check-browser.cjs http://127.0.0.1:18763/learn-from-zero/
+node learn-from-zero/check-browser.cjs --dark http://127.0.0.1:18763/learn-from-zero/
 node learn-from-zero/check-browser.cjs https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/
 ```
 

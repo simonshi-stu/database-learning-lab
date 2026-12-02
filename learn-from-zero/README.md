@@ -4,6 +4,10 @@
 
 **先点「运行代码」，不用写第一行代码。** [事务与回滚](https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/#transaction)从一份草稿开始；[HTTP 409](https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/#conflict)从一张已经买过一件的取单号开始。点「下一步」看箭头和行号，再看右边的数据。选另一个输入会清掉旧回放，重新点运行即可。手机先看当前语句，需要上下文时再展开完整函数。「复制完整示例」会把函数和眼前的调用一起复制，不需要其他文件。
 
+**每课四个标签页。** 「单步运行」是代码；「理解检查」是 3 道多选题，点「核对选择」后每个选项都有一句解释；「面试追问」是 3 个面试官会问的问题，参考回答先收起，先自己想再展开；「原项目对照」用一张表说明教学模型和真实系统差在哪、贴一段固定提交的真实 Python、列出常见误区和可以直接在浏览器里跑的实验。基础课的第四个标签页是「延伸阅读」。时间不够时，读完运行页直接看「理解检查」和「面试追问」即可，不必去翻原项目源码。
+
+**版式。** 页面按 LeetCode 题目页的布局来：顶部 48px 导航条，左侧 260px 课程目录，右侧题目区先放标签栏，再是标题、标签、题面和内容。配色和它一样跟随系统深浅色，导航条右侧的按钮可手动切换，选择记在浏览器里。
+
 **怎样读变化。** 「这一步改变了：库存 1 → 0」说的是该行的写入。「没有改数据」表示这一步只读、计算或返回，没有改正在解释的数据。积分失败时 `return saved;` 只返回原账本，面板会标出 `0（草稿） → 1（已保存）`：这不是又执行了一次补库存。「看完」只表示读到了最后一步，不是做题通过。
 
 沿用原 11 课的地址和完成记录，新增销售扣减、住宿日期、UDP、索引、数组，共 16 课。同浏览器、同站点刷新或回退可恢复该课的场景与步骤；清除站点数据会清除进度。离线使用请保留整个 `learn-from-zero/` 文件夹，再打开 `index.html`。
@@ -76,11 +80,12 @@ $env:NODE_PATH='E:\Projects\playwright-kit\node_modules'
 $env:PLAYWRIGHT_BROWSERS_PATH='E:\Projects\.appdata\ms-playwright'
 node learn-from-zero/check-browser.cjs http://127.0.0.1:18763/learn-from-zero/ --pilots
 node learn-from-zero/check-browser.cjs http://127.0.0.1:18763/learn-from-zero/
+node learn-from-zero/check-browser.cjs --dark http://127.0.0.1:18763/learn-from-zero/
 node learn-from-zero/check-browser.cjs https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/
 ```
 
-**历史实测（源码路线版）：** 销售 5 个真实路径、酒店 4 个真实路径、旧 SQLite 教学实验均通过。新版读码器的逐帧验收及未测项见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。本轮没有增加题目，也没有修改或部署业务项目。
+**历史实测（源码路线版）：** 销售 5 个真实路径、酒店 4 个真实路径、旧 SQLite 教学实验均通过。新版标签页的逐课验收及未测项见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。本轮没有修改或部署业务项目。
 
 **实测截图：** [事务回滚](evidence/transaction-rollback.png) · [同键改数量返回 409](evidence/http-409.png) · [390px 单步](evidence/mobile-step.png)。
 
-**本轮实测：** 16 课、36 个输入、218 帧；1280px 和 390px 均用真实剪贴板执行全部调用。未测真实手机、Safari、Firefox、其他系统字体或剪贴板拒绝授权的交互。
+**本轮实测：** 16 课、36 个输入、218 帧；1280px 和 390px 各在浅色和深色（`--dark`）下用真实剪贴板执行全部调用，核对导航条按钮切换深浅色并在刷新后保持，并逐课核对四个标签页：理解检查的错选/正选/改选重置，面试卡的答案与展开，对照表、真实代码片段与固定提交链接，每张实验卡片在 `lab.html` 的场景与返回链接，4 个下载逐字节一致。未测真实手机、Safari、Firefox、其他系统字体或剪贴板拒绝授权的交互。
