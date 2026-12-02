@@ -2,13 +2,15 @@
 
 ## 当前轮次：修目录重叠，补网络 / 数据结构 / 操作系统 10 课
 
-基线 `1d103ff`。本轮只改 `learn-from-zero/`：新增 `systems.js`；`player.js`、`index.html`、三个 `check-*.cjs` 接入新课；`course.css` 修侧栏；README 与本文件更新。课程 ID、旧课输入与帧、存储键、下载地址、`lab.html` 全部不动，旧进度照常保留。**尚未提交，也未部署。**
+基线 `1d103ff`。本轮只改 `learn-from-zero/`：新增 `systems.js`；`player.js`、`index.html`、三个 `check-*.cjs` 接入新课；`course.css` 修侧栏；README 与本文件更新。课程 ID、旧课输入与帧、存储键、下载地址、`lab.html` 全部不动，旧进度照常保留。已作为 `47d61f6` 提交并推到 `origin/gh-pages`，Pages 已部署。
 
 - **目录重叠的根因**：`aside details{display:grid}` 以及窄屏的 `display:block` 会让浏览器不再自动隐藏 `<details>` 折叠后的内容，折叠时目录仍占位并压在「已看完」一行上；此外导航条在弹性布局里被压到 36px，让侧栏多出 31px 需要整页滚动。修法：`aside details:not([open]) .side-body{display:none}`，导航条 `flex:0 0 auto` 并固定 48px，`details` 用 grid 行 `auto minmax(0,1fr)`，`nav` 自己滚动。
 - **10 节基础课（`systems.js`）**：网络 3 课（`handshake` 三次握手与丢 ACK 重传、`window` 滑动窗口与零窗口、`https` TLS 握手与证书失败），数据结构 3 课（`list` 反转链表、`stack` 括号匹配、`hash` 哈希表扩容），操作系统 4 课（`process` 进程切换、`lock` 竞态与丢失更新、`paging` 分页地址翻译与缺页、`deadlock` 死锁）。面试追问按后端/通软方向写（TIME_WAIT、HTTP/2 与 QUIC、TLS 1.3、LRU、HashMap 树化、GIL、InnoDB 死锁检测、jstack、页替换）。
 - **验收脚本**：`check-models.cjs`、`check-paths.cjs` 加 10 课与业务结果断言；`check-browser.cjs` 在两种视口、目录折叠/展开/点击三种状态下断言目录底边不压住进度行，桌面另查导航条 48px、页面不滚动、侧栏不滚动。
 
 **本地实测（2026-12-02）：** `check-models.cjs` 26 课 62 输入 460 步、`check-paths.cjs` 26 课 62 输入 460 帧通过。`check-browser.cjs` 浅色 1280 与 390、`--dark` 1280 与 390 全部通过：62 次真实剪贴板执行 460 帧、156 道理解检查、78 张面试卡。`check-lab.cjs` 两种视口各 18 场景 114 步通过。未测真实手机、Safari、Firefox。
+
+**正式站实测（2026-12-02，`47d61f6`）：** Pages 构建完成后，在 https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/ 上以 `--pilots` 快速重跑：浅色与 `--dark` 各在 1280×900 和 390×844 通过（目录折叠/展开不压进度行、26 课目录链接、旧进度恢复、深浅色切换），`systems.js` 返回 200。线上未重跑 26 课全量与 `lab.html`，以本地实测为准。
 
 ## 上一轮：对标 LeetCode 的配色与布局
 
