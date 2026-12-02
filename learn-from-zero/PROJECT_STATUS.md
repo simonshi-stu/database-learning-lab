@@ -2,7 +2,7 @@
 
 ## 当前轮次：对标 LeetCode 的配色与布局
 
-基线 `38cf34e`（`origin/gh-pages`，Pages 已部署）。本轮只改 `learn-from-zero/` 的样式与页面骨架：`course.css`、`index.html`、`lab.html`、新增 `theme.js`，`player.js` 只改了一处（窄屏默认收起目录）。课程 ID、输入、帧、存储键、下载地址、`lab.html` 与标签页内容全部不动。本轮改动（连同上一轮的标签页内容）**尚未提交，也未部署**。
+基线 `38cf34e`。本轮只改 `learn-from-zero/` 的样式与页面骨架：`course.css`、`index.html`、`lab.html`、新增 `theme.js`，`player.js` 只改了一处（窄屏默认收起目录）。课程 ID、输入、帧、存储键、下载地址、`lab.html` 与标签页内容全部不动。本轮改动连同上一轮的标签页内容已作为 `0bb3276` 提交并推到 `origin/gh-pages`，Pages 已部署。
 
 - **布局**：照 LeetCode 题目页——顶部 48px 导航条（橙色标 + 课程名 + 快捷入口 + 深浅色按钮），下方 10px 间距的左右两栏：左侧 260px 课程目录，右侧题目区先放 36px 标签栏，再是课号、标题、标签、题面、核心概念卡和标签内容。窄于 800px 时目录叠到上方且默认收起，页面整体滚动。
 - **配色**：浅色和深色两套令牌，深色值取自在已登录 Chrome 里实测的 LeetCode 深色模式（底色 `#1a1a1a` / 面板 `#262626` / 文字 `#f5f5f5`，难度色 绿 `#28c244`、橙 `#ffa116`、蓝 `#1a90ff`、青 `#00b8a3`、黄 `#ffc01e`、红 `#ff375f`）。默认跟随系统，点按钮切换后记在 `learn01-theme`，`<head>` 里的小脚本在首帧前套用，避免闪白。代码区用 LeetCode 的 Menlo/Consolas 与 VS Code 配色。
@@ -11,6 +11,8 @@
 **本轮验收中修掉的问题：** 390px 下题目区继承了 `main` 的内外边距导致横向溢出 28px；当前行箭头 ➜ 在等宽字体里没有字形，改为单独指定符号字体；窄屏下目录在弹性布局里塌成 0 高度。
 
 **本地实测（2026-12-02）：** `check-browser.cjs` 在 1280×900 和 390×844 各以浅色与 `--dark` 跑完 16 课（四组全部通过）：36 次真实剪贴板执行 218 帧，逐课核对四个标签页、深浅色切换与保持、旧进度/书签/刷新/前进后退恢复、4 个下载逐字节比对。`check-lab.cjs` 两种视口各 18 场景 114 步通过。1280 与 390、浅色与深色的截图逐张看过，均无浏览器报错、无横向溢出。[三张验收截图](evidence/transaction-rollback.png)已按新样式重拍。未测真实手机、Safari、Firefox。
+
+**正式站实测（2026-12-02，`0bb3276`）：** Pages 构建完成后，在 https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/ 上重跑：`check-browser.cjs` 浅色与 `--dark` 各在 1280×900 和 390×844 通过 16 课，`check-lab.cjs` 两种视口各 18 场景 114 步通过，`theme.js` 返回 200。
 
 ## 上一轮：标签页课程页、理解检查与面试追问
 
