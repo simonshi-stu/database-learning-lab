@@ -3,69 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="project-data" content="./project.json">
-<title>进阶项目 · 从零搭建订单服务</title>
-<link rel="stylesheet" href="./static/vendor/codemirror.min.css">
+<title>数据库学习实验室 · 选择学习路线</title>
+<meta name="description" content="从零学 SQL、事务、并发和部署：先看入门课，再做订单服务进阶项目。">
 <link rel="stylesheet" href="./static/course.css">
-<link rel="stylesheet" href="./static/order-project.css">
-<script defer src="./static/vendor/codemirror.min.js"></script>
-<script defer src="./static/vendor/sql.min.js"></script>
-<script defer src="./static/vendor/python.min.js"></script>
-<script type="module" src="./static/order-project.mjs"></script>
+<style>
+  body.landing { min-height: 100vh; }
+  .landing main { max-width: 980px; margin: 0 auto; padding: 36px 20px 60px; }
+  .landing h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 6px 0 10px; }
+  .landing .lead { max-width: 46rem; line-height: 1.75; }
+  .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 26px 0 20px; }
+  .route { display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 16px; }
+  .route h2 { margin: 0; font-size: 1.15rem; }
+  .route .step { font-size: .75rem; font-weight: 800; letter-spacing: .06em; color: var(--mut); }
+  .route ul { margin: 2px 0 0; padding-left: 1.1rem; line-height: 1.7; font-size: .9rem; }
+  .route .who { font-size: .9rem; line-height: 1.6; }
+  .route .go { margin-top: auto; align-self: flex-start; display: inline-block; padding: 7px 14px; border: 2px solid var(--line); border-radius: 9px; background: var(--blue); color: #fff; font-weight: 800; text-decoration: none; box-shadow: 3px 4px 0 rgba(32,32,30,.15); }
+  .route .go.alt { background: var(--paper); color: var(--ink); }
+  .route .go:focus-visible, .route .go:hover { transform: translate(-1px,-1px); }
+  .how { line-height: 1.8; }
+  .how ol { padding-left: 1.2rem; margin: 6px 0 0; }
+  .foot { margin-top: 28px; font-size: .82rem; color: var(--mut); }
+</style>
 </head>
-<body class="order-project">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="qduck" viewBox="0 0 120 120">
-    <g fill="none" stroke="#20201e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M30 78 q-12 4 -14 14 q10 6 22 2" fill="#fff8ec"/>
-      <ellipse cx="62" cy="82" rx="34" ry="26" fill="#fff8ec"/>
-      <circle cx="60" cy="42" r="27" fill="#fffdf6"/>
-      <path d="M52 16 q2 -8 8 -8 M62 15 q4 -7 9 -5" />
-      <path d="M85 40 q14 2 14 8 q0 6 -15 7" fill="#e8503a"/>
-      <path d="M40 82 q10 -8 22 -2" />
-      <path d="M96 96 l14 -20" stroke="#e8503a" stroke-width="7"/>
-      <path d="M110 76 l4 -6" stroke="#2f6fe4" stroke-width="7"/>
-    </g>
-    <circle cx="52" cy="38" r="3.6" fill="#20201e"/>
-    <circle cx="68" cy="38" r="3.6" fill="#20201e"/>
-    <circle cx="45" cy="48" r="4" fill="#f6c9b8" stroke="none"/>
-  </symbol>
-</svg>
-<a class="skip" href="#project-title">跳至当前项目</a>
-<header class="bar"><div class="brand"><svg class="brand-duck" aria-hidden="true"><use href="#qduck"/></svg>后端练习画板</div><span class="brand-sub">进阶项目 · 订单服务</span><a id="foundation-link" href="https://github.com/simonshi-stu/database-learning-lab/blob/feat/cloud-backend-learning/COURSE.md">基础课程说明</a></header>
-<div class="layout">
-<aside aria-label="项目文件">
-  <div class="railhead"><span class="kicker">PROJECT TRACK</span><h2>订单服务项目</h2><p id="project-progress" role="status">正在读取章节…</p><progress id="project-bar" max="1" value="0" aria-label="项目章进度"></progress></div>
-  <nav id="project-nav" aria-label="项目章节"></nav>
-  <p class="rail-foot">草稿和通过版本保存在本浏览器。每通过一章，项目就多一个可用文件。</p>
-</aside>
+<body class="landing">
 <main>
-<header class="board-head"><div><p class="crumb"><span class="dot"></span>进阶项目 / 从零到部署</p><h1 id="project-title">从零搭建订单服务</h1><p id="project-desc" class="lead"></p></div></header>
-<p class="notice" id="project-notice" role="status" hidden></p>
-<div class="board">
-  <span class="tape tape-l" aria-hidden="true"></span>
-  <div class="workgrid">
-    <section class="paper brief" aria-labelledby="project-chapter">
-      <div class="pin-head"><span class="pin pin-blue"></span><h2 id="project-chapter">项目任务</h2></div>
-      <div class="pad"><p id="project-goal"></p><h3>这章练什么</h3><ul id="project-concepts"></ul><h3>示例</h3><pre id="project-example" class="schema"></pre><h3>怎样算完成</h3><ul id="project-acceptance"></ul><details><summary>卡住了？先补这几个知识点</summary><div id="project-bridge"></div></details></div>
+  <p class="crumb"><span class="dot"></span>数据库学习实验室 · Database Learning Lab</p>
+  <h1>从一笔订单开始，学懂数据库和后端</h1>
+  <p class="lead">同一个场景贯穿始终：两个人抢最后一件商品，怎样不超卖、不重复扣钱，服务挂了数据还在。按你现在的基础选一条路线开始，不确定就从第 1 条开始。</p>
+
+  <div class="routes">
+    <section class="paper route" aria-labelledby="r1">
+      <span class="step">第 1 步 · 零基础</span>
+      <h2 id="r1">入门课：先看懂，再动手</h2>
+      <p class="who">没写过 SQL、不知道事务是什么，从这里开始。</p>
+      <ul>
+        <li>每课先点「运行」看结果，不用先写代码</li>
+        <li>单步看每一行改了什么数据</li>
+        <li>3 道选择题检查理解，每个选项都有解释</li>
+        <li>还有网络、操作系统、数据结构基础课</li>
+      </ul>
+      <a class="go" href="./learn-from-zero/">开始入门课 →</a>
     </section>
-    <section class="paper codepane" aria-labelledby="project-filename">
-      <div class="pin-head"><span class="pin pin-red"></span><h2 id="project-filename">写代码</h2><span class="small right" id="project-save">草稿自动保存</span></div>
-      <div class="editwrap"><textarea id="project-editor" aria-label="当前项目文件" spellcheck="false"></textarea></div>
-      <div class="pad project-controls"><button id="project-run" class="primary" disabled>运行本章测试</button><button id="project-ref" disabled>查看参考实现</button><button id="project-reset" disabled>重置本章草稿</button></div>
+
+    <section class="paper route" aria-labelledby="r2">
+      <span class="step">第 2 步 · 有一点基础</span>
+      <h2 id="r2">进阶项目：自己写一个订单服务</h2>
+      <p class="who">会写建表、INSERT/UPDATE 和 Python 函数后再来。</p>
+      <ul>
+        <li>6 章：建表 → 事务 → HTTP 接口 → 健康检查 → 部署 → 故障演练</li>
+        <li>每章先读任务，再补起始文件里的 TODO</li>
+        <li>测试在浏览器里运行，跑过一次才能看参考实现</li>
+        <li>最后下载成一个完整项目</li>
+      </ul>
+      <a class="go" href="./project.html">进入进阶项目 →</a>
+    </section>
+
+    <section class="paper route" aria-labelledby="r3">
+      <span class="step">第 3 步 · 想系统学</span>
+      <h2 id="r3">本机完整版：45 关 + 真实数据库</h2>
+      <p class="who">想看真实 PostgreSQL 的锁、死锁和执行计划，需要在自己电脑上运行。</p>
+      <ul>
+        <li>45 关，每关 3–5 分钟只讲一个概念</li>
+        <li>先猜结果 → 改一处 → 看真实回放</li>
+        <li>销售库存、酒店预订两个实战</li>
+        <li>选修：用 C++ 写存储页、缓冲池、B+ 树</li>
+      </ul>
+      <a class="go alt" href="https://github.com/simonshi-stu/database-learning-lab#安装windows普通用户可照做">查看安装步骤 →</a>
     </section>
   </div>
-  <section class="paper project-result" aria-label="测试结果">
-    <div class="pin-head"><span class="pin pin-blue"></span><h2>测试结果</h2><span id="project-status" class="tag right" role="status">未运行</span></div>
-    <div class="pad"><p class="small" id="project-runtime">测试在当前浏览器运行，首次需要下载 Python 运行环境。</p><pre id="project-output" class="schema" aria-live="polite">完成 TODO 后，点「运行本章测试」。</pre>
-    <details id="reference-wrap" hidden><summary>参考实现 · 不会覆盖草稿</summary><pre class="schema" id="project-reference"></pre></details></div>
+
+  <section class="paper pad how" aria-labelledby="how">
+    <h2 id="how">怎么学效果最好</h2>
+    <ol>
+      <li>每课先自己猜结果，再运行。猜错的地方就是要学的地方。</li>
+      <li>进阶项目里卡住时，先看章节下方「卡住了？先补这几个知识点」，回入门课补对应的课。</li>
+      <li>测试没过就读失败原因，改一处再跑；实在不会再看参考实现，看完关掉自己重写一遍。</li>
+    </ol>
   </section>
-  <section class="paper project-result" aria-label="项目组装">
-    <div class="pin-head"><span class="pin pin-red"></span><h2>组装与实测</h2></div>
-    <div class="pad"><p>下载自己的项目文件。已通过的章节导出通过当时的版本；未通过的章节导出当前草稿或带 TODO 的起始文件。浏览器判题不启动集群，真实部署和恢复验证请在你自己的 GitHub Actions 或教学集群运行。</p>
-    <div class="project-controls"><button id="project-download" disabled>下载项目 ZIP</button><button id="project-next" disabled>下一章 →</button></div></div>
-  </section>
-</div>
+
+  <p class="foot">练习只用合成数据，进度保存在你的浏览器里，不会上传。源码：<a href="https://github.com/simonshi-stu/database-learning-lab">GitHub</a></p>
 </main>
-</div>
-</body></html>
+</body>
+</html>

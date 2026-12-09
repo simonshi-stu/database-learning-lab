@@ -2,7 +2,7 @@
 .order-project .project-controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .order-project .project-controls button { margin: 0; }
 .order-project .nav-item { grid-template-columns: 24px minmax(0, 1fr); }
-.order-project .nav-item small { display: block; overflow-wrap: anywhere; color: var(--muted); }
+.order-project .nav-item small { display: block; overflow-wrap: anywhere; color: var(--mut); }
 .order-project .schema { overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 32rem; }
 .order-project .editwrap { min-height: 310px; }
 .order-project #project-editor { width: 100%; min-height: 310px; padding: 12px; border: 0; font: 14px/1.5 ui-monospace, monospace; }
@@ -13,3 +13,10 @@
   .order-project .CodeMirror { height: 300px; }
   .order-project .editwrap { min-height: 250px; }
 }
+.order-project .intro { display: block; line-height: 1.7; }
+.order-project .intro button { margin: 6px 0 0; display: block; }
+.order-project .mode { display: inline-block; margin: 0 0 8px; padding: 2px 9px; border: 2px solid var(--line); border-radius: 7px; background: var(--amber-pale); font-size: .8rem; font-weight: 800; }
+.order-project .mode:empty { display: none; }
+.order-project .read-gate { min-height: 310px; padding: 22px 18px; display: flex; flex-direction: column; justify-content: center; gap: 10px; background: #fffef9; line-height: 1.7; }
+.order-project .read-gate button { align-self: flex-start; margin: 0; }
+.order-project .ref-hint { color: var(--mut); font-size: .8rem; align-self: center; }

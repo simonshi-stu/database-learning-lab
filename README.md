@@ -1,6 +1,6 @@
 # 订单服务实战：数据库事务到 Kubernetes
 
-**[打开在线课程（无需登录）](https://order-service-learning-lab.smh60481279.chatgpt.site/)**
+**[打开在线课程（无需登录）](https://simonshi-stu.github.io/database-learning-lab/)**：首页先选路线——入门课 / 进阶项目 / 本机完整版。
 
 本分支存放 GitHub Pages 静态发布文件，源代码见 [课程源码](https://github.com/simonshi-stu/database-learning-lab/tree/feat/cloud-backend-learning/order_project)。
 
