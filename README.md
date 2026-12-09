@@ -76,7 +76,7 @@ start.cmd          :: 原实验室 http://127.0.0.1:8021/
 **只跑入门**（只需 fastapi + uvicorn，不装 PostgreSQL、不构建 C++）：
 
 ```bat
-.venv\Scripts\python.exe -X utf8 scriptserify_course.py 1,2,3   :: SQLite 基础 / 事务订单 / 四种混淆
+.venv\Scripts\python.exe -X utf8 scripts\verify_course.py 1,2,3   :: SQLite 基础 / 事务订单 / 四种混淆
 ```
 
 此时路线 A / B 的关卡在页面上显示 **「跳过：未配置 PostgreSQL／未构建 C++」**，
@@ -85,8 +85,8 @@ start.cmd          :: 原实验室 http://127.0.0.1:8021/
 **跑全量**（先按上文装好 PostgreSQL 与 C++ 编译器）：
 
 ```bat
-.venv\Scripts\python.exe -X utf8 scriptserify_course.py all     :: 课程 66 组 HTTP 用例（页面同款路由）
-.venv\Scripts\python.exe -X utf8 scriptserify.py                :: 原实验室 13 组回归
+.venv\Scripts\python.exe -X utf8 scripts\verify_course.py all     :: 课程 66 组 HTTP 用例（页面同款路由）
+.venv\Scripts\python.exe -X utf8 scripts\verify.py                :: 原实验室 13 组回归
 .venv\Scripts\python.exe -X utf8 scripts\smoke.py                 :: 两服务 + PG + C++ 冒烟
 ```
 
