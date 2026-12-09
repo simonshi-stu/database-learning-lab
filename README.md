@@ -2,9 +2,15 @@
 
 ## 在线学习入口
 
-**[打开在线课程：从零构建订单服务（GitHub Pages）](https://simonshi-stu.github.io/database-learning-lab/)**
+**[打开在线学习站（GitHub Pages）](https://simonshi-stu.github.io/database-learning-lab/)**：无需安装或登录，首页按基础选路线。
 
-无需安装或登录。六章涵盖建表、订单事务、HTTP、健康检查、Kubernetes 部署与恢复。练习代码、判题和进度保存在当前浏览器，不会写入此仓库。可下载项目 ZIP，再用自己的 GitHub Actions 跑真实 Kubernetes 实验。
+| 路线 | 适合谁 | 在哪 |
+| --- | --- | --- |
+| 入门课 | 零基础：先点运行看结果，单步看数据变化，再做理解题 | [在线](https://simonshi-stu.github.io/database-learning-lab/learn-from-zero/) |
+| 进阶项目 · 从零构建订单服务 | 会基本 SQL 和 Python 函数：六章从建表写到 Kubernetes 部署与恢复，每章先读任务再补 TODO | [在线](https://simonshi-stu.github.io/database-learning-lab/project.html) |
+| 本机完整版 · 45 关 | 想看真实 PostgreSQL 锁、死锁、执行计划和 C++ 内核选修 | 按下方「安装」在本机启动 |
+
+在线练习的代码、判题和进度只保存在当前浏览器，不会写入此仓库。
 
 下方介绍的是仓库的本机版课程。完整的 45 关、真实 PostgreSQL 与 C++ 实验仍按下方说明启动，不包含在 GitHub Pages 在线版中。
 
